@@ -410,9 +410,11 @@
 @keyframes ml-blink { 50% { opacity: 0; } }
 
 /* ---- The settings page ---- */
-:root[data-theme='missing-link'] body { background: var(--s-fieldDay) 0 0 / 16px 16px, var(--canvas); }
-:root[data-theme='missing-link'][data-variant='night'] body { background: var(--s-stone) 0 0 / 16px 16px, var(--canvas); }
-@media (prefers-color-scheme: dark) { :root[data-theme='missing-link']:not([data-variant='day']) body { background: var(--s-stone) 0 0 / 16px 16px, var(--canvas); } }
+/* The page's backdrop is --page-bg, so the gallery's settings frame paints it too. */
+:root[data-theme='missing-link'] { --page-bg: var(--s-fieldDay) 0 0 / 16px 16px, var(--canvas); }
+:root[data-theme='missing-link'][data-variant='night'] { --page-bg: var(--s-stone) 0 0 / 16px 16px, var(--canvas); }
+@media (prefers-color-scheme: dark) { :root[data-theme='missing-link']:not([data-variant='day']) { --page-bg: var(--s-stone) 0 0 / 16px 16px, var(--canvas); } }
+:root[data-theme='missing-link'] body { background: var(--page-bg); }
 [data-theme='missing-link'] .settings-head { position: relative; padding-bottom: 26px; background: var(--q-band); }
 [data-theme='missing-link'] .settings-head :is(h1, p) { font-family: var(--ml-font); }
 [data-theme='missing-link'] .settings-head h1 { font-size: 40px; font-weight: 400; letter-spacing: 0.1em; }

@@ -13,7 +13,7 @@ body { padding: 32px; background: color-mix(in srgb, var(--canvas), black 22%); 
 .gallery-settings figure { margin: 0; max-width: 832px; }
 .gallery-settings figcaption { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--ink-2); margin-bottom: 6px; }
 .gallery-settings figcaption .btn { height: 24px; font-size: 11px; }
-.settings-frame { background: var(--canvas); border: 1px solid var(--line); border-radius: 12px; scroll-margin-top: 24px; }
+.settings-frame { background: var(--page-bg, var(--canvas)); border: 1px solid var(--line); border-radius: 12px; scroll-margin-top: 24px; }
 
 /* Theme tabs: one per theme, then the prototypes; hover previews, click picks.
    Sticky, so you can flick through themes anywhere on the page. Drawn with
