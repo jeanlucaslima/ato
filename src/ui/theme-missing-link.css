@@ -461,6 +461,17 @@
 [data-theme='missing-link'] :is(.theme-name, .theme-tag) { font-family: var(--ml-font); }
 [data-theme='missing-link'] .theme-name { font-size: 18px; font-weight: 400; }
 [data-theme='missing-link'] .theme-tag { font-size: 15px; }
+/* "Show all themes": a small dialog box like the others, the gold arrow turning to say which way it goes */
+[data-theme='missing-link'] .theme-more {
+  height: 34px; padding: 0 16px; border: 0; border-radius: 0; background: var(--ml-dialog); color: #f6f3ff;
+  font-family: var(--ml-font); font-size: 18px; font-weight: 400; letter-spacing: 0.02em;
+  box-shadow: inset 0 0 0 2px var(--ml-gold), inset 0 0 0 3px var(--ml-gold-deep), 3px 3px 0 rgb(0 0 0 / 0.35);
+}
+[data-theme='missing-link'] .theme-more:hover { color: #fff; border: 0; translate: 0 -1px; }
+[data-theme='missing-link'] .theme-more-current { color: #a9b1e3; }
+[data-theme='missing-link'] .theme-more svg { display: none; }
+[data-theme='missing-link'] .theme-more::after { content: ''; width: 12px; height: 7px; margin-left: 4px; background: var(--s-arrowGold) 0 0 / 12px 7px; }
+[data-theme='missing-link'] .theme-more[aria-expanded='true']::after { rotate: 180deg; }
 [data-theme='missing-link'] .theme-new { font-family: var(--ml-font); font-size: 13px; font-weight: 400; background: var(--ml-gold); color: #2a2414; }
 [data-theme='missing-link'] .settings-foot { font-family: var(--ml-font); font-size: 16px; }
 /* Inside the boxes: VT323 is small for its size, so labels and notes go up a step */
