@@ -105,6 +105,7 @@
   --s-torches: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10' shape-rendering='crispEdges'><path fill='%23ffd66b' d='M2 0h1v1h-1zM9 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM1 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM10 2h1v1h-1z'/><path fill='%23ff8a2b' d='M2 1h1v1h-1zM9 1h1v1h-1zM2 2h2v1h-2zM8 2h2v1h-2zM2 3h2v1h-2zM8 3h2v1h-2z'/><path fill='%236b4a2b' d='M2 4h2v1h-2zM8 4h2v1h-2zM1 5h4v1h-4zM7 5h4v1h-4zM2 6h2v1h-2zM8 6h2v1h-2zM2 7h2v1h-2zM8 7h2v1h-2zM2 8h2v1h-2zM8 8h2v1h-2zM1 9h4v1h-4zM7 9h4v1h-4z'/></svg>");
   --s-chest: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8' shape-rendering='crispEdges'><path fill='%235a3a1a' d='M1 0h8v1h-8zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM9 2h1v1h-1zM0 3h4v1h-4zM6 3h4v1h-4zM0 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM9 6h1v1h-1zM0 7h10v1h-10z'/><path fill='%23a8682c' d='M1 1h8v1h-8zM1 2h1v1h-1zM8 2h1v1h-1zM1 4h3v1h-3zM6 4h3v1h-3zM1 5h1v1h-1zM8 5h1v1h-1zM1 6h8v1h-8z'/><path fill='%23c98a3e' d='M2 2h6v1h-6zM2 5h6v1h-6z'/><path fill='%23e8c04a' d='M4 3h2v1h-2zM4 4h2v1h-2z'/></svg>");
   --s-key: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 5' shape-rendering='crispEdges'><path fill='%23e8c04a' d='M1 0h3v1h-3zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h6v1h-6zM0 3h1v1h-1zM4 3h1v1h-1zM8 3h1v1h-1zM1 4h3v1h-3zM8 4h1v1h-1z'/></svg>");
+  --s-heartSheet: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 8' shape-rendering='crispEdges'><path fill='%23e0413a' d='M2 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM4 7h1v1h-1zM10 0h1v1h-1zM11 0h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM9 1h1v1h-1zM11 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM15 1h1v1h-1zM16 1h1v1h-1zM17 1h1v1h-1zM9 2h1v1h-1zM12 2h1v1h-1zM13 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM16 2h1v1h-1zM17 2h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM16 3h1v1h-1zM17 3h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM15 5h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM14 6h1v1h-1zM13 7h1v1h-1z'/><path fill='%23ff8f86' d='M2 2h1v1h-1zM2 3h1v1h-1zM10 1h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1z'/></svg>");
   --s-heart: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'><path fill='%23e0413a' d='M1 0h2v1h-2zM4 0h2v1h-2zM0 1h1v1h-1zM2 1h5v1h-5zM0 2h1v1h-1zM2 2h5v1h-5zM0 3h7v1h-7zM1 4h5v1h-5zM2 5h3v1h-3zM3 6h1v1h-1z'/><path fill='%23ff8f86' d='M1 1h1v1h-1zM1 2h1v1h-1z'/></svg>");
   --s-map: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'><path fill='%23e9d9a6' d='M0 0h3v1h-3zM4 0h4v1h-4zM0 1h1v1h-1zM3 1h3v1h-3zM7 1h1v1h-1zM0 2h4v1h-4zM5 2h3v1h-3zM0 3h1v1h-1zM2 3h6v1h-6zM0 4h5v1h-5zM7 4h1v1h-1zM0 5h2v1h-2zM3 5h5v1h-5zM0 6h7v1h-7zM0 7h1v1h-1zM2 7h6v1h-6z'/><path fill='%23c9b57a' d='M3 0h1v1h-1zM1 1h2v1h-2zM6 1h1v1h-1zM4 2h1v1h-1zM1 3h1v1h-1zM5 4h2v1h-2zM2 5h1v1h-1zM7 6h1v1h-1zM1 7h1v1h-1z'/></svg>");
   --s-sparkleDay: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5' shape-rendering='crispEdges'><path fill='%23c98a00' d='M2 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1z'/><path fill='%23fff6c8' d='M2 1h1v1h-1zM1 2h3v1h-3zM2 3h1v1h-1z'/></svg>");
@@ -199,7 +200,11 @@
    it stays open while you're there and closes, frame by frame, when you leave. */
 [data-theme='missing-link'] .strip .dot { width: 20px; height: 20px; flex: none; background: var(--s-chestSheet) 0 0 / 60px 20px; transition: background-position 0.3s steps(2); }
 [data-theme='missing-link'] :is(.strip:hover, .strip.is-cursor) .dot { background-position: -40px 0; }
-[data-theme='missing-link'] :is(.strip--clean, .strip--idle) .dot { width: 14px; height: 14px; background: var(--s-heart) 0 0 / 14px 14px; }
+/* All clear: a heart. Reached, by pointer or keyboard, it beats (two big frames, then a rest)
+   for as long as you stay; it never slides like the chest's sheet. */
+[data-theme='missing-link'] :is(.strip--clean, .strip--idle) .dot { width: 18px; height: 16px; background: var(--s-heartSheet) 0 0 / 36px 16px; transition: none; }
+[data-theme='missing-link'] :is(.strip--clean, .strip--idle):is(:hover, .is-cursor) .dot { background-position: 0 0; animation: ml-beat 1.2s steps(1) infinite; }
+@keyframes ml-beat { 0%, 30%, 60%, 100% { background-position: 0 0; } 15%, 45% { background-position: -18px 0; } }
 /* The tab you're on: a heart, it's the one you protect */
 [data-theme='missing-link'] .meta .cur::before, [data-theme='missing-link'] .win-name .cur::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: -1px; background: var(--s-heart) 0 0 / 10px 10px; }
 /* Shortcuts: a key */
@@ -468,6 +473,7 @@
 [data-theme='missing-link'] .settings section > p { font-family: var(--ml-font); font-size: 17px; }
 @media (prefers-reduced-motion: reduce) {
   [data-theme='missing-link'] :is(.settings .group, .toast, .help-panel)::after { animation: none; }
+  [data-theme='missing-link'] :is(.strip--clean, .strip--idle) .dot { animation: none !important; }
 }
 
 /* ---- The settings page's title, laid out like a game's title screen ----
