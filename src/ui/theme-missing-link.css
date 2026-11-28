@@ -146,6 +146,8 @@
 [data-theme='missing-link'] .btn:hover:not(:disabled) { background: var(--raised); }
 [data-theme='missing-link'] .btn--danger { color: var(--danger); }
 [data-theme='missing-link'] .btn--solid-danger { background: var(--danger); color: var(--danger-ink); box-shadow: 0 -2px 0 0 var(--danger), 0 2px 0 0 var(--danger), -2px 0 0 0 var(--danger), 2px 0 0 0 var(--danger); }
+/* The red close button stays red on hover: the generic hover (raised, cream by day) would hide its white label */
+[data-theme='missing-link'] .btn--solid-danger:hover:not(:disabled) { background: var(--danger); filter: brightness(1.08); }
 [data-theme='missing-link'] .toast .btn { box-shadow: none; background: transparent; }
 [data-theme='missing-link'] .k--box { box-shadow: 0 -1px 0 0 var(--q-frame), 0 1px 0 0 var(--q-frame), -1px 0 0 0 var(--q-frame), 1px 0 0 0 var(--q-frame); background: var(--surface); color: var(--ink); }
 /* The view bar is the item row: the chosen view sits in the slot frame */
