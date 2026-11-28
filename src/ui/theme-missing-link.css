@@ -81,9 +81,14 @@
 [data-theme='missing-link'] *, [data-theme='missing-link'] *::before, [data-theme='missing-link'] *::after { border-radius: 0 !important; }
 /* Sprites, each defined once */
 [data-theme='missing-link'] {
-  --s-mountain: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 12' shape-rendering='crispEdges'><path fill='%238fa6cf' d='M10 1h1v1h-1zM9 2h1v1h-1zM11 2h1v1h-1zM26 2h1v1h-1zM8 3h1v1h-1zM12 3h1v1h-1zM25 3h1v1h-1zM27 3h1v1h-1zM7 4h1v1h-1zM13 4h1v1h-1zM24 4h1v1h-1zM28 4h1v1h-1zM6 5h2v1h-2zM14 5h1v1h-1zM23 5h1v1h-1zM29 5h1v1h-1zM5 6h4v1h-4zM15 6h1v1h-1zM22 6h2v1h-2zM30 6h1v1h-1zM4 7h6v1h-6zM16 7h1v1h-1zM21 7h4v1h-4zM31 7h1v1h-1zM3 8h8v1h-8zM17 8h1v1h-1zM20 8h6v1h-6zM2 9h11v1h-11zM18 9h10v1h-10zM1 10h14v1h-14zM19 10h11v1h-11zM0 11h32v1h-32z'/><path fill='%23b9c8e6' d='M10 2h1v1h-1zM9 3h3v1h-3zM26 3h1v1h-1zM8 4h5v1h-5zM25 4h3v1h-3zM8 5h6v1h-6zM24 5h5v1h-5zM9 6h6v1h-6zM24 6h6v1h-6zM10 7h6v1h-6zM25 7h6v1h-6zM11 8h6v1h-6zM26 8h6v1h-6zM13 9h5v1h-5zM28 9h4v1h-4zM15 10h4v1h-4zM30 10h2v1h-2z'/></svg>");
+  --s-mountain: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 15' shape-rendering='crispEdges'><path fill='%238fa6cf' d='M93 4h3v1h-3zM28 5h4v1h-4zM93 5h4v1h-4zM125 5h2v1h-2zM28 6h5v1h-5zM59 6h1v1h-1zM93 6h5v1h-5zM125 6h2v1h-2zM155 6h1v1h-1zM9 7h1v1h-1zM28 7h7v1h-7zM59 7h2v1h-2zM93 7h6v1h-6zM110 7h2v1h-2zM125 7h4v1h-4zM155 7h2v1h-2zM9 8h2v1h-2zM28 8h8v1h-8zM42 8h1v1h-1zM59 8h3v1h-3zM93 8h6v1h-6zM110 8h3v1h-3zM125 8h4v1h-4zM155 8h3v1h-3zM9 9h2v1h-2zM28 9h9v1h-9zM42 9h2v1h-2zM59 9h3v1h-3zM93 9h8v1h-8zM110 9h4v1h-4zM125 9h5v1h-5zM142 9h1v1h-1zM155 9h4v1h-4zM9 10h3v1h-3zM28 10h10v1h-10zM42 10h3v1h-3zM59 10h4v1h-4zM75 10h2v1h-2zM93 10h9v1h-9zM110 10h6v1h-6zM125 10h6v1h-6zM142 10h3v1h-3zM155 10h5v1h-5zM0 11h2v1h-2zM9 11h4v1h-4zM28 11h10v1h-10zM42 11h4v1h-4zM59 11h5v1h-5zM75 11h4v1h-4zM93 11h10v1h-10zM110 11h7v1h-7zM125 11h7v1h-7zM142 11h4v1h-4zM155 11h5v1h-5zM0 12h2v1h-2zM9 12h5v1h-5zM28 12h10v1h-10zM42 12h5v1h-5zM59 12h5v1h-5zM75 12h5v1h-5zM93 12h10v1h-10zM110 12h7v1h-7zM125 12h8v1h-8zM142 12h5v1h-5zM155 12h5v1h-5zM0 13h2v1h-2zM9 13h6v1h-6zM28 13h10v1h-10zM42 13h6v1h-6zM59 13h6v1h-6zM75 13h7v1h-7zM93 13h10v1h-10zM110 13h7v1h-7zM125 13h9v1h-9zM142 13h5v1h-5zM155 13h5v1h-5zM0 14h2v1h-2zM9 14h6v1h-6zM28 14h10v1h-10zM42 14h6v1h-6zM59 14h6v1h-6zM75 14h7v1h-7zM93 14h10v1h-10zM110 14h7v1h-7zM125 14h9v1h-9zM142 14h5v1h-5zM155 14h5v1h-5z'/><path fill='%23b9c8e6' d='M90 4h3v1h-3zM24 5h4v1h-4zM89 5h4v1h-4zM122 5h3v1h-3zM154 5h1v1h-1zM8 6h1v1h-1zM23 6h5v1h-5zM56 6h3v1h-3zM88 6h5v1h-5zM109 6h1v1h-1zM121 6h4v1h-4zM153 6h2v1h-2zM7 7h2v1h-2zM23 7h5v1h-5zM41 7h1v1h-1zM56 7h3v1h-3zM87 7h6v1h-6zM108 7h2v1h-2zM121 7h4v1h-4zM152 7h3v1h-3zM6 8h3v1h-3zM22 8h6v1h-6zM39 8h3v1h-3zM54 8h5v1h-5zM86 8h7v1h-7zM106 8h4v1h-4zM119 8h6v1h-6zM141 8h1v1h-1zM151 8h4v1h-4zM5 9h4v1h-4zM21 9h7v1h-7zM39 9h3v1h-3zM53 9h6v1h-6zM74 9h1v1h-1zM86 9h7v1h-7zM105 9h5v1h-5zM118 9h7v1h-7zM139 9h3v1h-3zM151 9h4v1h-4zM4 10h5v1h-5zM20 10h8v1h-8zM38 10h4v1h-4zM52 10h7v1h-7zM72 10h3v1h-3zM85 10h8v1h-8zM104 10h6v1h-6zM117 10h8v1h-8zM138 10h4v1h-4zM150 10h5v1h-5zM2 11h7v1h-7zM19 11h9v1h-9zM38 11h4v1h-4zM51 11h8v1h-8zM70 11h5v1h-5zM84 11h9v1h-9zM103 11h7v1h-7zM117 11h8v1h-8zM136 11h6v1h-6zM149 11h6v1h-6zM2 12h7v1h-7zM18 12h10v1h-10zM38 12h4v1h-4zM50 12h9v1h-9zM69 12h6v1h-6zM83 12h10v1h-10zM103 12h7v1h-7zM117 12h8v1h-8zM135 12h7v1h-7zM148 12h7v1h-7zM2 13h7v1h-7zM17 13h11v1h-11zM38 13h4v1h-4zM49 13h10v1h-10zM67 13h8v1h-8zM82 13h11v1h-11zM103 13h7v1h-7zM117 13h8v1h-8zM134 13h8v1h-8zM147 13h8v1h-8zM2 14h7v1h-7zM15 14h13v1h-13zM38 14h4v1h-4zM48 14h11v1h-11zM65 14h10v1h-10zM82 14h11v1h-11zM103 14h7v1h-7zM117 14h8v1h-8zM134 14h8v1h-8zM147 14h8v1h-8z'/><path fill='%23eef3fb' d='M92 1h1v1h-1zM27 2h1v1h-1zM91 2h3v1h-3zM26 3h3v1h-3zM90 3h5v1h-5zM124 3h1v1h-1zM25 4h6v1h-6zM58 4h1v1h-1zM123 4h3v1h-3zM57 5h3v1h-3z'/></svg>");
   --s-treeline: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 8' shape-rendering='crispEdges'><path fill='%232f7a2b' d='M2 0h1v1h-1zM7 0h1v1h-1zM13 0h1v1h-1zM18 0h1v1h-1zM23 0h1v1h-1zM29 0h1v1h-1zM1 1h3v1h-3zM6 1h3v1h-3zM12 1h3v1h-3zM17 1h3v1h-3zM22 1h3v1h-3zM28 1h3v1h-3zM0 2h30v1h-30zM31 2h1v1h-1zM0 3h1v1h-1zM2 3h4v1h-4zM7 3h3v1h-3zM11 3h6v1h-6zM18 3h4v1h-4zM23 3h9v1h-9zM0 4h32v1h-32z'/><path fill='%231f5a1f' d='M30 2h1v1h-1zM1 3h1v1h-1zM6 3h1v1h-1zM10 3h1v1h-1zM17 3h1v1h-1zM22 3h1v1h-1z'/><path fill='%235f8fd8' d='M0 5h32v1h-32zM0 6h1v1h-1zM2 6h5v1h-5zM8 6h7v1h-7zM16 6h6v1h-6zM23 6h7v1h-7zM31 6h1v1h-1zM0 7h32v1h-32z'/><path fill='%23a9cdf5' d='M1 6h1v1h-1zM7 6h1v1h-1zM15 6h1v1h-1zM22 6h1v1h-1zM30 6h1v1h-1z'/></svg>");
-  --s-stars: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 8' shape-rendering='crispEdges'><path fill='%23ffffff' d='M3 1h1v1h-1zM17 2h1v1h-1zM27 4h1v1h-1zM1 6h1v1h-1zM14 7h1v1h-1z'/><path fill='%23ffe9a8' d='M24 1h1v1h-1zM10 3h1v1h-1zM22 5h1v1h-1z'/></svg>");
+  /* The title screen's sky: a sparse star field, a crescent moon, a cloud, a far ridge (day and night). */
+  --s-starsSparse: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 16' shape-rendering='crispEdges'><path fill='%23ffffff' d='M5 3h1v1h-1zM27 5h1v1h-1zM58 6h1v1h-1z'/><path fill='%23ffe9a8' d='M34 2h1v1h-1zM27 4h1v1h-1zM26 5h1v1h-1zM28 5h1v1h-1zM27 6h1v1h-1z'/><path fill='%238f9ad0' d='M40 7h1v1h-1zM21 9h1v1h-1zM47 12h1v1h-1zM13 14h1v1h-1z'/></svg>");
+  --s-moon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' shape-rendering='crispEdges'><path fill='%23fff4c8' d='M5 0h1v1h-1zM3 1h2v1h-2zM2 2h3v1h-3zM1 3h3v1h-3zM1 4h3v1h-3zM0 5h4v1h-4zM0 6h5v1h-5zM0 7h5v1h-5zM0 8h6v1h-6zM1 9h6v1h-6zM1 10h8v1h-8zM12 10h1v1h-1zM2 11h10v1h-10zM3 12h8v1h-8zM5 13h4v1h-4z'/><path fill='%23e2cd7e' d='M6 0h2v1h-2zM5 1h2v1h-2zM5 2h1v1h-1zM4 3h2v1h-2zM4 4h2v1h-2zM4 5h2v1h-2zM5 6h1v1h-1zM5 7h2v1h-2zM6 8h2v1h-2zM7 9h6v1h-6zM9 10h3v1h-3z'/></svg>");
+  --s-cloud: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 8' shape-rendering='crispEdges'><path fill='%23ffffff' d='M8 0h4v1h-4zM6 1h8v1h-8zM17 1h3v1h-3zM4 2h19v1h-19zM2 3h22v1h-22zM1 4h22v1h-22zM0 5h2v1h-2zM23 5h1v1h-1z'/><path fill='%23dbe8f8' d='M2 5h21v1h-21zM1 6h23v1h-23z'/></svg>");
+  --s-ridgeDay: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 20' shape-rendering='crispEdges'><path fill='%23a6c0e6' d='M1 2h4v1h-4zM45 2h8v1h-8zM0 3h7v1h-7zM41 3h14v1h-14zM159 3h1v1h-1zM0 4h8v1h-8zM27 4h2v1h-2zM39 4h17v1h-17zM156 4h4v1h-4zM0 5h9v1h-9zM24 5h7v1h-7zM37 5h20v1h-20zM151 5h9v1h-9zM0 6h59v1h-59zM148 6h12v1h-12zM0 7h68v1h-68zM139 7h21v1h-21zM0 8h71v1h-71zM89 8h15v1h-15zM111 8h6v1h-6zM137 8h23v1h-23zM0 9h76v1h-76zM88 9h19v1h-19zM109 9h10v1h-10zM136 9h24v1h-24zM0 10h79v1h-79zM87 10h34v1h-34zM135 10h25v1h-25zM0 11h81v1h-81zM85 11h40v1h-40zM133 11h27v1h-27zM0 12h160v1h-160zM0 13h160v1h-160zM0 14h160v1h-160zM0 15h160v1h-160zM0 16h160v1h-160zM0 17h160v1h-160zM0 18h160v1h-160zM0 19h160v1h-160z'/></svg>");
+  --s-ridgeNight: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 20' shape-rendering='crispEdges'><path fill='%23252e63' d='M1 2h4v1h-4zM45 2h8v1h-8zM0 3h7v1h-7zM41 3h14v1h-14zM159 3h1v1h-1zM0 4h8v1h-8zM27 4h2v1h-2zM39 4h17v1h-17zM156 4h4v1h-4zM0 5h9v1h-9zM24 5h7v1h-7zM37 5h20v1h-20zM151 5h9v1h-9zM0 6h59v1h-59zM148 6h12v1h-12zM0 7h68v1h-68zM139 7h21v1h-21zM0 8h71v1h-71zM89 8h15v1h-15zM111 8h6v1h-6zM137 8h23v1h-23zM0 9h76v1h-76zM88 9h19v1h-19zM109 9h10v1h-10zM136 9h24v1h-24zM0 10h79v1h-79zM87 10h34v1h-34zM135 10h25v1h-25zM0 11h81v1h-81zM85 11h40v1h-40zM133 11h27v1h-27zM0 12h160v1h-160zM0 13h160v1h-160zM0 14h160v1h-160zM0 15h160v1h-160zM0 16h160v1h-160zM0 17h160v1h-160zM0 18h160v1h-160zM0 19h160v1h-160z'/></svg>");
   --s-stud: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 3' shape-rendering='crispEdges'><path fill='%23c99a2e' d='M1 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM1 2h1v1h-1z'/><path fill='%23fff3b0' d='M1 1h1v1h-1z'/></svg>");
   --s-arrow: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'><path fill='%23ffffff' d='M0 0h7v1h-7zM1 1h5v1h-5zM2 2h3v1h-3zM3 3h1v1h-1z'/></svg>");
   --s-arrowGold: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'><path fill='%23e8c04a' d='M0 0h7v1h-7zM1 1h5v1h-5zM2 2h3v1h-3zM3 3h1v1h-1z'/></svg>");
@@ -466,29 +471,38 @@
    line under that, the version as a small tag in the corner; sky, mountains and a
    lake by day, stars by night. */
 [data-theme='missing-link'] .settings-head {
-  position: relative; isolation: isolate; padding: 30px 0 34px; margin-inline: -24px; gap: 0;
+  position: relative; isolation: isolate; padding: 30px 0 72px; margin-inline: -24px; gap: 0;
   background:
     var(--s-treeline) left bottom 22px / 64px 16px repeat-x,
-    var(--s-mountain) left bottom 38px / 128px 48px repeat-x,
+    var(--s-mountain) left -120px bottom 38px / 640px 60px repeat-x,
+    var(--s-ridgeDay) left -300px bottom 38px / 640px 80px repeat-x,
     var(--q-band),
-    linear-gradient(#7fb2ec 0 30%, #9cc4f2 30% 55%, #bcd8f7 55%);
+    var(--s-cloud) left 9% top 30px / 96px 32px no-repeat,
+    var(--s-cloud) right 12% top 96px / 96px 32px no-repeat,
+    linear-gradient(#5f9de6 0 16%, #70a8ea 16% 32%, #84b5ee 32% 48%, #99c2f1 48% 62%, #afcff4 62% 74%, #c6ddf7 74%);
 }
 [data-theme='missing-link'][data-variant='night'] .settings-head {
   background:
     var(--s-treeline) left bottom 22px / 64px 16px repeat-x,
-    var(--s-mountain) left bottom 38px / 128px 48px repeat-x,
+    var(--s-mountain) left -120px bottom 38px / 640px 60px repeat-x,
+    var(--s-ridgeNight) left -300px bottom 38px / 640px 80px repeat-x,
     var(--q-band),
-    var(--s-stars) 0 0 / 128px 32px,
-    linear-gradient(#0e1330 0 45%, #18204a 45%);
+    var(--s-moon) left 12% top 36px / 56px 56px no-repeat,
+    var(--s-starsSparse) 0 8px / 256px 64px repeat-x,
+    var(--s-starsSparse) 120px 84px / 256px 64px repeat-x,
+    linear-gradient(#090c24 0 18%, #0d1230 18% 36%, #121a40 36% 52%, #18214e 52% 66%, #1f295c 66% 78%, #283369 78%);
 }
 @media (prefers-color-scheme: dark) {
   [data-theme='missing-link']:not([data-variant='day']) .settings-head {
     background:
       var(--s-treeline) left bottom 22px / 64px 16px repeat-x,
-      var(--s-mountain) left bottom 38px / 128px 48px repeat-x,
+      var(--s-mountain) left -120px bottom 38px / 640px 60px repeat-x,
+      var(--s-ridgeNight) left -300px bottom 38px / 640px 80px repeat-x,
       var(--q-band),
-      var(--s-stars) 0 0 / 128px 32px,
-      linear-gradient(#0e1330 0 45%, #18204a 45%);
+      var(--s-moon) left 12% top 36px / 56px 56px no-repeat,
+      var(--s-starsSparse) 0 8px / 256px 64px repeat-x,
+      var(--s-starsSparse) 120px 84px / 256px 64px repeat-x,
+      linear-gradient(#090c24 0 18%, #0d1230 18% 36%, #121a40 36% 52%, #18214e 52% 66%, #1f295c 66% 78%, #283369 78%);
   }
 }
 /* The relic, in pixels: gold faces in three shades, a dark outline */
@@ -499,14 +513,24 @@
 }
 [data-theme='missing-link'] .ico .ico-svg { visibility: hidden; }
 [data-theme='missing-link'] .ico .ico-px { display: block; }
-/* The name, under the relic with room to breathe */
-[data-theme='missing-link'] .settings-title { margin-top: 18px; }
+/* The name, under the relic with room to breathe: ATO, and beside it the full name in two lines */
+[data-theme='missing-link'] .settings-title { display: grid; grid-template-columns: auto auto auto; align-items: center; column-gap: 14px; row-gap: 4px; margin-top: 18px; }
+[data-theme='missing-link'] .settings-title h1 { grid-row: 1 / span 2; margin-right: 6px; }
+[data-theme='missing-link'] .settings-name > :first-child { grid-column: 2; grid-row: 1; }
+[data-theme='missing-link'] .settings-name > :last-child { grid-column: 2 / span 2; grid-row: 2; }
+[data-theme='missing-link'] .settings-name {
+  display: contents; text-align: left;
+  font-family: var(--ml-font); font-size: 26px; line-height: 1; letter-spacing: 0.12em; text-transform: uppercase; color: #fff;
+  text-shadow: 2px 0 #1b2660, -2px 0 #1b2660, 0 2px #1b2660, 0 -2px #1b2660, 3px 3px rgb(0 0 0 / 0.25);
+}
+[data-theme='missing-link'] .settings-head > p { display: none; }
 [data-theme='missing-link'] .settings-head h1 {
   font-size: 72px; line-height: 0.9; letter-spacing: 0.08em; color: #c8322a;
   text-shadow: 2px 0 #ffd65a, -2px 0 #ffd65a, 0 2px #ffd65a, 0 -2px #ffd65a, 4px 0 #2a1208, -4px 0 #2a1208, 0 4px #2a1208, 0 -4px #2a1208, 4px 4px #2a1208, 6px 6px rgb(0 0 0 / 0.25);
 }
 /* The version: a small tag in the corner, like a title screen's fine print */
-[data-theme='missing-link'] .settings-head .version { position: absolute; top: 10px; right: 12px; font-family: var(--ml-font); font-size: 14px; background: rgb(255 255 255 / 0.75); color: #2a2414; }
+/* The version: a small tag on the first line of the name, right after ADVANCED */
+[data-theme='missing-link'] .settings-head .version { grid-column: 3; grid-row: 1; justify-self: start; align-self: center; font-family: var(--ml-font); font-size: 15px; padding: 1px 6px; background: rgb(255 255 255 / 0.8); color: #2a2414; box-shadow: 2px 2px 0 rgb(0 0 0 / 0.3); }
 [data-theme='missing-link'] .settings-head p {
   margin-top: 12px; font-size: 18px; letter-spacing: 0.12em; text-transform: uppercase; color: #fff;
   text-shadow: 2px 0 #1b2660, -2px 0 #1b2660, 0 2px #1b2660, 0 -2px #1b2660;
@@ -514,3 +538,4 @@
 /* Less text: the save line shows only once something is saved, as a small gold badge */
 [data-theme='missing-link'] .settings-head .saved { visibility: hidden; margin-top: 8px; font-family: var(--ml-font); font-size: 15px; }
 [data-theme='missing-link'] .settings-head .saved.is-saved { visibility: visible; padding: 2px 10px; background: var(--ml-gold); color: #2a2414; }
+
