@@ -260,6 +260,19 @@ const logosSection = h(
 );
 
 const resetSettings = h('button', { class: 'btn btn--ghost', type: 'button', title: 'Back to the default settings' }, 'Reset');
+/** The settings page's opening intro (a theme may have one: Missing Link), replayed on demand. */
+const replayIntro = h('button', { class: 'btn btn--ghost', type: 'button', title: 'Play the intro the settings page shows when it opens' }, 'Replay intro');
+let introTimer = 0;
+function playIntro(): void {
+  delete settingsFrame.dataset.intro;
+  clearTimeout(introTimer);
+  // Next frame, so the animations start over.
+  requestAnimationFrame(() => {
+    settingsFrame.dataset.intro = '';
+    introTimer = window.setTimeout(() => delete settingsFrame.dataset.intro, 6000);
+  });
+}
+replayIntro.addEventListener('click', playIntro);
 /** Pinning happens in Chrome's own menu; here a button stands in for it. */
 let pinned = true;
 const pinButton = h('button', { class: 'btn btn--ghost', type: 'button', title: 'Pretend to pin or unpin ATO in Chrome' });
@@ -279,7 +292,7 @@ document.body.replaceChildren(
   h(
     'section',
     { class: 'gallery-settings' },
-    h('figure', null, h('figcaption', null, h('span', null, 'Settings page (options page, opened in a tab)'), h('span', null, pinButton, resetSettings)), settingsFrame),
+    h('figure', null, h('figcaption', null, h('span', null, 'Settings page (options page, opened in a tab)'), h('span', null, replayIntro, pinButton, resetSettings)), settingsFrame),
   ),
   logosSection,
 );

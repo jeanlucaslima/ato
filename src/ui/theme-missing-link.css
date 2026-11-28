@@ -89,6 +89,11 @@
   --s-cloud: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 8' shape-rendering='crispEdges'><path fill='%23ffffff' d='M8 0h4v1h-4zM6 1h8v1h-8zM17 1h3v1h-3zM4 2h19v1h-19zM2 3h22v1h-22zM1 4h22v1h-22zM0 5h2v1h-2zM23 5h1v1h-1z'/><path fill='%23dbe8f8' d='M2 5h21v1h-21zM1 6h23v1h-23z'/></svg>");
   --s-ridgeDay: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 20' shape-rendering='crispEdges'><path fill='%23a6c0e6' d='M1 2h4v1h-4zM45 2h8v1h-8zM0 3h7v1h-7zM41 3h14v1h-14zM159 3h1v1h-1zM0 4h8v1h-8zM27 4h2v1h-2zM39 4h17v1h-17zM156 4h4v1h-4zM0 5h9v1h-9zM24 5h7v1h-7zM37 5h20v1h-20zM151 5h9v1h-9zM0 6h59v1h-59zM148 6h12v1h-12zM0 7h68v1h-68zM139 7h21v1h-21zM0 8h71v1h-71zM89 8h15v1h-15zM111 8h6v1h-6zM137 8h23v1h-23zM0 9h76v1h-76zM88 9h19v1h-19zM109 9h10v1h-10zM136 9h24v1h-24zM0 10h79v1h-79zM87 10h34v1h-34zM135 10h25v1h-25zM0 11h81v1h-81zM85 11h40v1h-40zM133 11h27v1h-27zM0 12h160v1h-160zM0 13h160v1h-160zM0 14h160v1h-160zM0 15h160v1h-160zM0 16h160v1h-160zM0 17h160v1h-160zM0 18h160v1h-160zM0 19h160v1h-160z'/></svg>");
   --s-ridgeNight: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 20' shape-rendering='crispEdges'><path fill='%23252e63' d='M1 2h4v1h-4zM45 2h8v1h-8zM0 3h7v1h-7zM41 3h14v1h-14zM159 3h1v1h-1zM0 4h8v1h-8zM27 4h2v1h-2zM39 4h17v1h-17zM156 4h4v1h-4zM0 5h9v1h-9zM24 5h7v1h-7zM37 5h20v1h-20zM151 5h9v1h-9zM0 6h59v1h-59zM148 6h12v1h-12zM0 7h68v1h-68zM139 7h21v1h-21zM0 8h71v1h-71zM89 8h15v1h-15zM111 8h6v1h-6zM137 8h23v1h-23zM0 9h76v1h-76zM88 9h19v1h-19zM109 9h10v1h-10zM136 9h24v1h-24zM0 10h79v1h-79zM87 10h34v1h-34zM135 10h25v1h-25zM0 11h81v1h-81zM85 11h40v1h-40zM133 11h27v1h-27zM0 12h160v1h-160zM0 13h160v1h-160zM0 14h160v1h-160zM0 15h160v1h-160zM0 16h160v1h-160zM0 17h160v1h-160zM0 18h160v1h-160zM0 19h160v1h-160z'/></svg>");
+  /* Browser tabs for the settings page's intro: they fly in and become the relic. */
+  --s-tabRed: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 6' shape-rendering='crispEdges'><path fill='%232a1d10' d='M2 0h8v1h-8zM1 1h1v1h-1zM10 1h1v1h-1zM1 2h1v1h-1zM10 2h1v1h-1zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h12v1h-12z'/><path fill='%23fff6dc' d='M2 1h8v1h-8zM2 2h1v1h-1zM5 2h1v1h-1zM9 2h1v1h-1zM1 3h2v1h-2zM5 3h6v1h-6zM1 4h10v1h-10z'/><path fill='%23d8483a' d='M3 2h2v1h-2zM3 3h2v1h-2z'/><path fill='%23c9bb8f' d='M6 2h3v1h-3z'/></svg>");
+  --s-tabBlue: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 6' shape-rendering='crispEdges'><path fill='%232a1d10' d='M2 0h8v1h-8zM1 1h1v1h-1zM10 1h1v1h-1zM1 2h1v1h-1zM10 2h1v1h-1zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h12v1h-12z'/><path fill='%23fff6dc' d='M2 1h8v1h-8zM2 2h1v1h-1zM5 2h1v1h-1zM9 2h1v1h-1zM1 3h2v1h-2zM5 3h6v1h-6zM1 4h10v1h-10z'/><path fill='%233a7bd8' d='M3 2h2v1h-2zM3 3h2v1h-2z'/><path fill='%23c9bb8f' d='M6 2h3v1h-3z'/></svg>");
+  --s-tabGreen: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 6' shape-rendering='crispEdges'><path fill='%232a1d10' d='M2 0h8v1h-8zM1 1h1v1h-1zM10 1h1v1h-1zM1 2h1v1h-1zM10 2h1v1h-1zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h12v1h-12z'/><path fill='%23fff6dc' d='M2 1h8v1h-8zM2 2h1v1h-1zM5 2h1v1h-1zM9 2h1v1h-1zM1 3h2v1h-2zM5 3h6v1h-6zM1 4h10v1h-10z'/><path fill='%233fa34d' d='M3 2h2v1h-2zM3 3h2v1h-2z'/><path fill='%23c9bb8f' d='M6 2h3v1h-3z'/></svg>");
+  --s-tabGold: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 6' shape-rendering='crispEdges'><path fill='%232a1d10' d='M2 0h8v1h-8zM1 1h1v1h-1zM10 1h1v1h-1zM1 2h1v1h-1zM10 2h1v1h-1zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h12v1h-12z'/><path fill='%23fff6dc' d='M2 1h8v1h-8zM2 2h1v1h-1zM5 2h1v1h-1zM9 2h1v1h-1zM1 3h2v1h-2zM5 3h6v1h-6zM1 4h10v1h-10z'/><path fill='%23e0a92a' d='M3 2h2v1h-2zM3 3h2v1h-2z'/><path fill='%23c9bb8f' d='M6 2h3v1h-3z'/></svg>");
   --s-stud: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 3' shape-rendering='crispEdges'><path fill='%23c99a2e' d='M1 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM1 2h1v1h-1z'/><path fill='%23fff3b0' d='M1 1h1v1h-1z'/></svg>");
   --s-arrow: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'><path fill='%23ffffff' d='M0 0h7v1h-7zM1 1h5v1h-5zM2 2h3v1h-3zM3 3h1v1h-1z'/></svg>");
   --s-arrowGold: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'><path fill='%23e8c04a' d='M0 0h7v1h-7zM1 1h5v1h-5zM2 2h3v1h-3zM3 3h1v1h-1z'/></svg>");
@@ -538,4 +543,63 @@
 /* Less text: the save line shows only once something is saved, as a small gold badge */
 [data-theme='missing-link'] .settings-head .saved { visibility: hidden; margin-top: 8px; font-family: var(--ml-font); font-size: 15px; }
 [data-theme='missing-link'] .settings-head .saved.is-saved { visibility: visible; padding: 2px 10px; background: var(--ml-gold); color: #2a2414; }
+
+/* ---- The settings page's intro: a title screen assembling itself ----
+   Only when the page opens (options/main.ts sets data-intro for a while; a click or a key ends it), never
+   when the theme is picked (that is the door's job: one motion at a time). Dark
+   screen; sixteen browser tabs drift in slowly from every side, steps like sprites,
+   and gather in the middle (about three seconds, the pace of an old title screen); there the relic appears; the dark opens as an iris around it onto the
+   scene (the door's own frames, as when the theme is picked); the name drops in, the
+   full name slides in, the version last. NES-paced: the console drew 60 frames a
+   second but sprites moved every few, so each motion here runs at about 8 frames a
+   second in big steps. About five seconds, decorative only: the page works
+   underneath from the start. */
+[data-theme='missing-link'] .settings-head > :not(p):is([data-intro] *) { position: relative; z-index: 2; }
+[data-theme='missing-link'] .settings-head:is([data-intro] *)::after {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: #070918;
+  /* The door's own wide frames, inverted (the dark is what is left outside the circle),
+     at twice the size so the blocks are chunky, centred on the relic (109px down). */
+  mask-size: 200% 200%, 100% 100%; mask-repeat: no-repeat; mask-position: 50% calc(100% + 109px), 0 0; mask-composite: exclude;
+  mask-image: var(--ml-w0), linear-gradient(#000 0 0);
+  animation: ml-intro-iris 1s linear 3.375s both;
+}
+[data-theme='missing-link'] .settings-head:is([data-intro] *)::before {
+  content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: var(--s-tabRed), var(--s-tabGold), var(--s-tabGreen), var(--s-tabBlue), var(--s-tabBlue), var(--s-tabRed), var(--s-tabGold), var(--s-tabGreen), var(--s-tabGreen), var(--s-tabBlue), var(--s-tabRed), var(--s-tabGold), var(--s-tabGold), var(--s-tabGreen), var(--s-tabBlue), var(--s-tabRed);
+  background-size: 36px 18px; background-repeat: no-repeat;
+  animation: ml-tabs 3.2s steps(26) both;
+}
+@keyframes ml-tabs {
+  from { background-position: -40px 20px, -40px 120px, -40px 220px, -40px 320px, calc(100% + 40px) 60px, calc(100% + 40px) 160px, calc(100% + 40px) 260px, calc(100% + 40px) 360px, 15% -30px, 38% -30px, 62% -30px, 85% -30px, 10% calc(100% + 30px), 35% calc(100% + 30px), 65% calc(100% + 30px), 90% calc(100% + 30px); }
+  94% { opacity: 1; background-position: 50% 100px, 50% 100px, 50% 100px, 50% 100px, 50% 100px, 50% 100px, 50% 100px, 50% 100px, 50% 100px, 50% 100px, 50% 100px, 50% 100px, 50% 100px, 50% 100px, 50% 100px, 50% 100px; }
+  to { opacity: 0; background-position: 50% 100px, 50% 100px, 50% 100px, 50% 100px, 50% 100px, 50% 100px, 50% 100px, 50% 100px, 50% 100px, 50% 100px, 50% 100px, 50% 100px, 50% 100px, 50% 100px, 50% 100px, 50% 100px; }
+}
+@keyframes ml-intro-iris {
+  0.00% { mask-image: var(--ml-w0), linear-gradient(#000 0 0); }
+  8.33% { mask-image: var(--ml-w1), linear-gradient(#000 0 0); }
+  16.67% { mask-image: var(--ml-w2), linear-gradient(#000 0 0); }
+  25.00% { mask-image: var(--ml-w3), linear-gradient(#000 0 0); }
+  33.33% { mask-image: var(--ml-w4), linear-gradient(#000 0 0); }
+  41.67% { mask-image: var(--ml-w5), linear-gradient(#000 0 0); }
+  50.00% { mask-image: var(--ml-w6), linear-gradient(#000 0 0); }
+  58.33% { mask-image: var(--ml-w7), linear-gradient(#000 0 0); }
+  66.67% { mask-image: var(--ml-w8), linear-gradient(#000 0 0); }
+  75.00% { mask-image: var(--ml-w9), linear-gradient(#000 0 0); }
+  83.33% { mask-image: var(--ml-w10), linear-gradient(#000 0 0); }
+  91.67% { mask-image: var(--ml-w11), linear-gradient(#000 0 0); }
+  100.00% { mask-image: var(--ml-w12), linear-gradient(#000 0 0); }
+}
+[data-theme='missing-link'] .settings-head .ico:is([data-intro] *) { animation: ml-relic 0.375s steps(3) 3s both; }
+@keyframes ml-relic { from { opacity: 0; scale: 0.2; } 70% { opacity: 1; scale: 1.15; } to { opacity: 1; scale: 1; } }
+[data-theme='missing-link'] .settings-title h1:is([data-intro] *) { animation: ml-drop 0.375s steps(3) 4.375s both; }
+@keyframes ml-drop { from { opacity: 0; translate: 0 -48px; } to { opacity: 1; translate: 0 0; } }
+[data-theme='missing-link'] .settings-name > *:is([data-intro] *) { animation: ml-slide 0.375s steps(3) 4.625s both; }
+[data-theme='missing-link'] .settings-name > :last-child:is([data-intro] *) { animation-delay: 4.75s; }
+@keyframes ml-slide { from { opacity: 0; translate: 40px 0; } to { opacity: 1; translate: 0 0; } }
+[data-theme='missing-link'] .settings-head .version:is([data-intro] *) { animation: ml-pop 0.125s steps(1, start) 5.125s both; }
+@keyframes ml-pop { from { opacity: 0; scale: 0.5; } to { opacity: 1; scale: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='missing-link'] .settings-head::before, [data-theme='missing-link'] .settings-head::after { display: none; }
+  [data-theme='missing-link'] .settings-head :is(.ico, h1, .version), [data-theme='missing-link'] .settings-name > * { animation: none !important; }
+}
 

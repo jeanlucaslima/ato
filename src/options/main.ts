@@ -21,7 +21,27 @@ function wantsDoor(next: Settings['theme']): boolean {
 let theme: Settings['theme'] = 'system';
 followSystemTheme(() => theme);
 
+/**
+ * The page has just opened: a theme may play an intro on its title (Missing Link's
+ * title screen assembles itself). Only now, not when a theme is picked later.
+ */
+const INTRO_MS = 6000;
+function playIntro(): void {
+  const html = document.documentElement;
+  html.dataset.intro = '';
+  const end = () => {
+    delete html.dataset.intro;
+    removeEventListener('pointerdown', end);
+    removeEventListener('keydown', end);
+  };
+  // A click or any key skips it to the finished title.
+  addEventListener('pointerdown', end);
+  addEventListener('keydown', end);
+  setTimeout(end, INTRO_MS);
+}
+
 async function main(): Promise<void> {
+  playIntro();
   const page = await mountSettings(root, new ChromeSettings(), {
     version: chrome.runtime.getManifest().version_name ?? chrome.runtime.getManifest().version,
     onChange: (settings) => {
