@@ -8,7 +8,7 @@ import { mountApp, type App } from '../ui/app';
 import { h } from '../ui/dom';
 import { mountSettings } from '../ui/settings-page';
 import { applyTheme, resolveTheme, THEME_INFO } from '../ui/theme';
-import { attachSpin, icosahedron } from '../ui/icosahedron';
+import { attachSpin, icosahedron, paintPixels, type PixelLines } from '../ui/icosahedron';
 import { logoSvg } from '../ui/logo-svg';
 import { FakeBrowser } from './fake-browser';
 import { FIXTURES, type Fixture } from './fixtures';
@@ -201,6 +201,47 @@ const anglePicker = h(
   h('div', { class: 'angle-side' }, h('h3', null, 'App icon angle'), h('p', null, 'Drag the icon: sideways turns it, up and down tilts it toward you. The slider leans the axis.'), readout, h('label', { class: 'angle-lean' }, 'Lean', leanInput), h('div', { class: 'theme-tabs logo-speed' }, resetAngle), pickerSizes),
 );
 
+/**
+ * Missing Link's popup logo is a 14-pixel sprite shown at 28px. Its line styles and
+ * inner-edge golds side by side, at 1×, 2× (the popup) and 6×, on the day and night
+ * header, at a few frames of the turn.
+ */
+const PX_GOLDS = ['#ffe27a', '#e3a93a', '#a8701a', '#3a2208'];
+const PX_INNER = { 'shade 3': '#a8701a', mid: '#c18a2c', deep: '#8a5a12' } as const;
+const PX_ANGLES = [100, 112, 124, 136, 148];
+const PX_VARIANTS: { label: string; lines: PixelLines; inner: keyof typeof PX_INNER }[] = [
+  { label: 'Silhouette (before)', lines: 'silhouette', inner: 'shade 3' },
+  ...(['mid', 'shade 3', 'deep'] as const).map((inner) => ({ label: `Seams, ${inner}${inner === 'deep' ? ' (chosen)' : ''}`, lines: 'seams' as const, inner })),
+  ...(['mid', 'deep'] as const).map((inner) => ({ label: `Facets, ${inner}`, lines: 'facets' as const, inner })),
+];
+function pxSprite(lines: PixelLines, inner: string, deg: number, scale: number): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  paintPixels(c, 14, deg, [...PX_GOLDS, inner], lines);
+  c.style.cssText = `width:${14 * scale}px;height:${14 * scale}px;image-rendering:pixelated;display:block`;
+  return c;
+}
+const pixelLogoLab = h(
+  'div',
+  { class: 'px-lab' },
+  h('h3', null, 'Missing Link popup logo, 14px sprite'),
+  ...(['#fffaea', '#232129'] as const).map((bg) =>
+    h(
+      'div',
+      { class: 'px-lab-sheet', style: `background:${bg};color:${bg === '#232129' ? '#efe6cf' : '#2a2414'}` },
+      PX_VARIANTS.map((v) =>
+        h(
+          'div',
+          { class: 'px-lab-row' },
+          h('span', { class: 'px-lab-label' }, v.label),
+          pxSprite(v.lines, PX_INNER[v.inner], 100, 1),
+          ...PX_ANGLES.map((deg) => pxSprite(v.lines, PX_INNER[v.inner], deg, 2)),
+          pxSprite(v.lines, PX_INNER[v.inner], 112, 6),
+        ),
+      ),
+    ),
+  ),
+);
+
 const logosSection = h(
   'section',
   { class: 'gallery-logos' },
@@ -215,6 +256,7 @@ const logosSection = h(
     logoTile('Toolbar badge preview, 18px', staticLogo(logoSvg({ size: 18, spin: 100, pitch: -18, background: null, color: 'currentColor', weight: 2.6, dashes: 2, hiddenOpacity: 0.5 }))),
     ...[128, 48, 32, 16].map((size) => logoTile(`App icon, ${size}px`, staticLogo(logoSvg({ size, ...ICON_POSE })))),
   ),
+  pixelLogoLab,
 );
 
 const resetSettings = h('button', { class: 'btn btn--ghost', type: 'button', title: 'Back to the default settings' }, 'Reset');

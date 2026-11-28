@@ -182,8 +182,18 @@ export function frame(model: Model, spinDeg: number, chamfer = CHAMFER): Frame {
 
 // --- Pixels --------------------------------------------------------------------
 
-/** Pixel shades: 0 empty, 1–3 faces from most to least lit, 4 the outline. */
-export type PixelShade = 0 | 1 | 2 | 3 | 4;
+/** Pixel shades: 0 empty, 1–3 faces from most to least lit, 4 the outline, 5 an inner edge (between two faces). */
+export type PixelShade = 0 | 1 | 2 | 3 | 4 | 5;
+/**
+ * Which lines a pixel drawing gets: every front edge in the outline colour; only the
+ * silhouette; the silhouette and every edge between two faces in the inner colour
+ * (facets); or only the edges between faces of one shade, which the shading alone
+ * would merge (seams).
+ */
+export type PixelLines = 'edges' | 'silhouette' | 'facets' | 'seams';
+const PIXEL_LINES: readonly string[] = ['edges', 'silhouette', 'facets', 'seams'];
+/** A theme's --ico-px-lines, or undefined (the grid size picks) when unset or unknown. */
+export const pixelLines = (v: string): PixelLines | undefined => (PIXEL_LINES.includes(v.trim()) ? (v.trim() as PixelLines) : undefined);
 
 /**
  * The solid drawn on an n×n grid of pixels at a spin angle: its front faces filled in
@@ -193,8 +203,10 @@ export type PixelShade = 0 | 1 | 2 | 3 | 4;
  * lines at that size crowd it into a scribble. Row-major, shade per pixel. A theme
  * can show it in place of the vector drawing (Missing Link's 8-bit logo).
  */
-export function pixelIcosahedron(n: number, spinDeg: number, radius = 72, lines: 'edges' | 'silhouette' = n >= 24 ? 'edges' : 'silhouette'): Uint8Array {
+export function pixelIcosahedron(n: number, spinDeg: number, radius = 72, lines: PixelLines = n >= 24 ? 'edges' : 'silhouette'): Uint8Array {
   const out = new Uint8Array(n * n);
+  /** Which front face each pixel shows (1-based; 0 for none), for the inner edges. */
+  const owner = new Uint8Array(n * n);
   const size = radius * 2.2;
   const toGrid = ([x, y]: [number, number]): [number, number] => [((x / size) + 0.5) * n, ((y / size) + 0.5) * n];
   const faces = icosahedronFaces(radius).map((face) => {
@@ -209,16 +221,33 @@ export function pixelIcosahedron(n: number, spinDeg: number, radius = 72, lines:
     const d1 = s(a!, b!, p), d2 = s(b!, c!, p), d3 = s(c!, a!, p);
     return (d1 >= 0 && d2 >= 0 && d3 >= 0) || (d1 <= 0 && d2 <= 0 && d3 <= 0);
   };
-  for (const f of front) {
+  for (const [k, f] of front.entries()) {
     const shade: PixelShade = f.light > 0.55 ? 1 : f.light > 0.1 ? 2 : 3;
     const xs = f.pts.map((p) => p[0]), ys = f.pts.map((p) => p[1]);
     for (let y = Math.max(0, Math.floor(Math.min(...ys))); y <= Math.min(n - 1, Math.ceil(Math.max(...ys))); y++) {
       for (let x = Math.max(0, Math.floor(Math.min(...xs))); x <= Math.min(n - 1, Math.ceil(Math.max(...xs))); x++) {
-        if (inside([x + 0.5, y + 0.5], f.pts)) out[y * n + x] = shade;
+        if (inside([x + 0.5, y + 0.5], f.pts)) { out[y * n + x] = shade; owner[y * n + x] = k + 1; }
       }
     }
   }
-  if (lines === 'silhouette') {
+  if (lines === 'facets' || lines === 'seams') {
+    // Where two faces meet, the pixel on the less lit side (darker shade) is an inner edge.
+    const faceShade = out.slice();
+    for (let y = 0; y < n; y++) {
+      for (let x = 0; x < n; x++) {
+        const i = y * n + x;
+        if (!owner[i]) continue;
+        for (const j of [x + 1 < n ? i + 1 : -1, y + 1 < n ? i + n : -1]) {
+          if (j < 0 || !owner[j] || owner[j] === owner[i]) continue;
+          // Seams: faces in different shades already read apart; a line there only crowds it.
+          if (lines === 'seams' && faceShade[i] !== faceShade[j]) continue;
+          // Mark the darker of the two, so the lit face keeps its full shape.
+          out[faceShade[i]! >= faceShade[j]! ? i : j] = 5;
+        }
+      }
+    }
+  }
+  if (lines !== 'edges') {
     // A filled pixel beside an empty one (or the grid's edge) is the outline.
     const filled = out.slice();
     const empty = (x: number, y: number) => x < 0 || y < 0 || x >= n || y >= n || filled[y * n + x] === 0;
@@ -255,11 +284,13 @@ export function pixelIcosahedron(n: number, spinDeg: number, radius = 72, lines:
  * Paint `pixelIcosahedron` into a canvas, in the colours the theme gives the stage
  * (--ico-px-1…3 for the faces, --ico-px-edge for the outline).
  */
-export function paintPixels(canvas: HTMLCanvasElement, n: number, spinDeg: number, colours: string[]): void {
+export function paintPixels(canvas: HTMLCanvasElement, n: number, spinDeg: number, colours: string[], lines?: PixelLines): void {
   if (canvas.width !== n) canvas.width = canvas.height = n;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  const shades = pixelIcosahedron(n, spinDeg);
+  const shades = pixelIcosahedron(n, spinDeg, 72, lines);
+  // No inner colour given: the darkest face shade.
+  if (!colours[4]?.trim()) colours = [...colours.slice(0, 4), colours[2] ?? ''];
   const image = ctx.createImageData(n, n);
   const rgb = colours.map((c) => {
     const m = c.trim().match(/^#?([0-9a-f]{6})$/i);
@@ -311,7 +342,7 @@ function drawing(radius: number, chamfer: number): { svg: SVGSVGElement; canvas:
       const c = (k: string) => style!.getPropertyValue(k);
       // It turns in frames, like a sprite: the angle steps by --ico-px-step degrees (12 by default).
       const step = parseFloat(c('--ico-px-step')) || 12;
-      paintPixels(canvas, grid, Math.round(spinDeg / step) * step, [c('--ico-px-1'), c('--ico-px-2'), c('--ico-px-3'), c('--ico-px-edge')]);
+      paintPixels(canvas, grid, Math.round(spinDeg / step) * step, [c('--ico-px-1'), c('--ico-px-2'), c('--ico-px-3'), c('--ico-px-edge'), c('--ico-px-inner')], pixelLines(c('--ico-px-lines')));
     }
     const f = frame(model, spinDeg, chamfer);
     f.edges.forEach((e, i) => {

@@ -164,4 +164,30 @@ describe('pixelIcosahedron', () => {
     }
     expect(a.some((v) => v === 1 || v === 2)).toBe(true);
   });
+
+  it('seams mark inner edges only between faces of one shade; facets mark every one', () => {
+    const n = 14;
+    for (const deg of [96, 108, 120, 132, 144]) {
+      const plain = pixelIcosahedron(n, deg, 72, 'silhouette');
+      const seams = pixelIcosahedron(n, deg, 72, 'seams');
+      const facets = pixelIcosahedron(n, deg, 72, 'facets');
+      const inner = (a: Uint8Array) => a.filter((v) => v === 5).length;
+      // Same silhouette and outline; inner edges only replace face pixels.
+      for (let i = 0; i < n * n; i++) {
+        expect(seams[i] === 0).toBe(plain[i] === 0);
+        expect(seams[i] === 4).toBe(plain[i] === 4);
+        if (seams[i] === 5) expect([1, 2, 3]).toContain(plain[i]);
+      }
+      expect(inner(facets)).toBeGreaterThanOrEqual(inner(seams));
+    }
+    // The resting angle shows facets that shading alone would merge.
+    expect(pixelIcosahedron(n, 100, 72, 'seams').some((v) => v === 5)).toBe(true);
+  });
+
+  it('reads a theme\'s line style, falling back to the grid size', async () => {
+    const { pixelLines } = await import('./icosahedron');
+    expect(pixelLines(' seams')).toBe('seams');
+    expect(pixelLines('')).toBeUndefined();
+    expect(pixelLines('sparkles')).toBeUndefined();
+  });
 });

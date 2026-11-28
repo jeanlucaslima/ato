@@ -45,3 +45,7 @@ body { padding: 32px; background: color-mix(in srgb, var(--canvas), black 22%); 
 .angle-lean input { flex: 1; }
 .angle-sizes { display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap; }
 .angle-side .logo-speed { align-self: flex-start; margin: 0; }
+.px-lab { margin-top: 24px; }
+.px-lab-sheet { display: grid; gap: 10px; padding: 16px; margin-top: 8px; border-radius: 8px; }
+.px-lab-row { display: flex; align-items: center; gap: 16px; }
+.px-lab-label { width: 150px; font: 12px system-ui; }

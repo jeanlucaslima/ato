@@ -2,7 +2,7 @@
 import { cls, h } from './dom';
 import { num, plural, shortNum } from './format';
 import { icon } from './icons';
-import { paintPixels } from './icosahedron';
+import { paintPixels, pixelLines } from './icosahedron';
 import { logoFrame, logoSvg } from './logo-svg';
 import { PLAYING_ROWS, type ItemKey, type PopupModel, type Scope, type SearchField, type SearchMode, type SiteSort, type TabRow, type TabSort } from './model';
 
@@ -34,7 +34,7 @@ export function drawBrandMark(el: HTMLElement, spinDeg: number): void {
     }
     const c = (k: string) => style.getPropertyValue(k);
     const step = parseFloat(c('--ico-px-step')) || 12;
-    paintPixels(canvas, grid, Math.round(spinDeg / step) * step, [c('--ico-px-1'), c('--ico-px-2'), c('--ico-px-3'), c('--ico-px-edge')]);
+    paintPixels(canvas, grid, Math.round(spinDeg / step) * step, [c('--ico-px-1'), c('--ico-px-2'), c('--ico-px-3'), c('--ico-px-edge'), c('--ico-px-inner')], pixelLines(c('--ico-px-lines')));
     return;
   }
   el.innerHTML = logoSvg({ ...MARK_OPTIONS, spin: spinDeg, frame: MARK_FRAME });
