@@ -33,6 +33,19 @@ describe('settings page', () => {
     expect(container.querySelector('.saved')!.textContent).toBe('Saved');
   });
 
+  it('offers day or night only for a theme that has both looks, and saves the pick', async () => {
+    expect(renderSettings({ settings: { ...DEFAULT_SETTINGS, theme: 'nebula' }, version: '3', saved: false }).querySelector('input[name="themeLook"]')).toBeNull();
+    const store = new MemorySettings({ ...DEFAULT_SETTINGS, theme: 'missing-link' });
+    const container = document.createElement('div');
+    await mountSettings(container, store, { version: '3' });
+    expect(container.querySelector<HTMLInputElement>('input[name="themeLook"][value="auto"]')!.checked).toBe(true);
+    const day = container.querySelector<HTMLInputElement>('input[name="themeLook"][value="day"]')!;
+    day.checked = true;
+    day.dispatchEvent(new Event('change', { bubbles: true }));
+    await flush();
+    expect((await store.load()).themeLook).toBe('day');
+  });
+
   it('shows what the chosen match rule does to an example pair of URLs', async () => {
     const container = document.createElement('div');
     await mountSettings(container, new MemorySettings(), { version: '3' });

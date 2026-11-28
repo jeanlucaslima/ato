@@ -38,17 +38,26 @@ export function pickerOrder(themes: readonly Settings['theme'][]): Settings['the
   return [...themes.filter((t) => THEME_INFO[t].isNew), ...themes.filter((t) => !THEME_INFO[t].isNew)];
 }
 
-export function applyTheme(theme: Settings['theme'], root: HTMLElement = document.documentElement): void {
-  root.dataset.theme = resolveTheme(theme);
+/**
+ * Put the theme on the page. `look` keeps a day-and-night theme on one of its looks
+ * (`data-variant`, which its CSS reads); `auto` lets it follow the OS. Without
+ * `look` the variant is left as it is (the gallery forces its own).
+ */
+export function applyTheme(theme: Settings['theme'], root: HTMLElement = document.documentElement, look?: Settings['themeLook']): void {
+  const id = resolveTheme(theme);
+  root.dataset.theme = id;
+  if (look === undefined) return;
+  if (THEME_INFO[id].dayNight && look !== 'auto') root.dataset.variant = look;
+  else delete root.dataset.variant;
 }
 
 /**
  * Re-apply the theme when the OS switches light/dark, so `system` follows it on
  * a page that stays open. `current` reads the setting at that moment.
  */
-export function followSystemTheme(current: () => Settings['theme'], root: HTMLElement = document.documentElement): () => void {
+export function followSystemTheme(current: () => Pick<Settings, 'theme' | 'themeLook'>, root: HTMLElement = document.documentElement): () => void {
   const query = matchMedia('(prefers-color-scheme: light)');
-  const onChange = () => applyTheme(current(), root);
+  const onChange = () => applyTheme(current().theme, root, current().themeLook);
   query.addEventListener('change', onChange);
   return () => query.removeEventListener('change', onChange);
 }

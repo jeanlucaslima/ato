@@ -49,6 +49,7 @@ const isProto = (v: string | null): v is Proto => v !== null && v in PROTOS;
 const fromUrl = new URLSearchParams(location.search).get('proto');
 let proto: Proto | null = isProto(fromUrl) ? fromUrl : null;
 let currentTheme: Settings['theme'] = startSettings.theme;
+let currentLook: Settings['themeLook'] = startSettings.themeLook;
 /**
  * Every theme, and the prototypes after them, as a row of tabs: click to wear one
  * (saved like the settings picker), hover to preview it without leaving the current one.
@@ -83,9 +84,8 @@ themeTabs.addEventListener('mouseover', (e) => {
 });
 themeTabs.addEventListener('mouseleave', () => applyProto());
 function applyProto(): void {
-  applyTheme(currentTheme);
   const root = document.documentElement;
-  delete root.dataset.variant;
+  applyTheme(currentTheme, root, currentLook);
   const forced = proto ? VARIANT_OF[proto] : undefined;
   if (forced) {
     root.dataset.theme = forced.theme;
@@ -101,7 +101,8 @@ function applyProto(): void {
 
 function onSettings(s: Settings): void {
   currentTheme = s.theme;
-  applyTheme(s.theme);
+  currentLook = s.themeLook;
+  applyTheme(s.theme, undefined, s.themeLook);
   const params = new URLSearchParams(location.search);
   if (s.theme === DEFAULT_SETTINGS.theme) params.delete('theme');
   else params.set('theme', s.theme);

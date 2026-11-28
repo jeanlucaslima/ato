@@ -163,6 +163,9 @@ function themePicker(s: Settings, open: boolean): HTMLElement {
       hiddenCurrent && h('span', { class: 'theme-more-current' }, ` · using ${current}`),
       icon('chevron', 10),
     ),
+    // A theme with a day and a night look (Missing Link) can keep one whatever the OS says.
+    THEME_INFO[s.theme].dayNight &&
+      h('div', { class: 'group theme-look' }, choice(s, 'themeLook', `${current}: day or night`, { auto: 'Follow system', day: 'Always day', night: 'Always night' }, 'Its day and night looks follow your system, or keep one.')),
   );
 }
 

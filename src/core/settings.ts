@@ -25,6 +25,8 @@ export interface Settings {
   /** Windows the popup shows when it opens. Search always covers every window. */
   scope: 'all' | 'current';
   theme: 'system' | ThemeId;
+  /** A theme with its own day and night looks (Missing Link): follow the OS, or keep one. */
+  themeLook: 'auto' | 'day' | 'night';
   /** What the number on the toolbar icon counts. */
   badge: 'duplicates' | 'all' | 'off';
   badgeColor: BadgeColor;
@@ -38,6 +40,7 @@ export const DEFAULT_SETTINGS: Settings = {
   view: 'tabs',
   scope: 'all',
   theme: 'system',
+  themeLook: 'auto',
   badge: 'duplicates',
   badgeColor: '#dc2626',
 };
@@ -52,6 +55,7 @@ export const CHOICES: { readonly [K in ChoiceKey]: readonly Settings[K][] } = {
   view: ['tabs', 'sites', 'windows'],
   scope: ['all', 'current'],
   theme: ['system', ...THEMES],
+  themeLook: ['auto', 'day', 'night'],
   badge: ['duplicates', 'all', 'off'],
   badgeColor: BADGE_COLORS,
 };

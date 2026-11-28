@@ -10,6 +10,7 @@ const validSettings: fc.Arbitrary<Settings> = fc.record({
   view: fc.constantFrom(...CHOICES.view),
   scope: fc.constantFrom(...CHOICES.scope),
   theme: fc.constantFrom(...CHOICES.theme),
+  themeLook: fc.constantFrom(...CHOICES.themeLook),
   badge: fc.constantFrom(...CHOICES.badge),
   badgeColor: fc.constantFrom(...CHOICES.badgeColor),
 });

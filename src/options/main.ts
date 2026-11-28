@@ -19,7 +19,8 @@ function wantsDoor(next: Settings['theme']): boolean {
   return door;
 }
 let theme: Settings['theme'] = 'system';
-followSystemTheme(() => theme);
+let themeLook: Settings['themeLook'] = 'auto';
+followSystemTheme(() => ({ theme, themeLook }));
 
 /**
  * The page has just opened: a theme may play an intro on its title (Missing Link's
@@ -47,13 +48,14 @@ async function main(): Promise<void> {
     onChange: (settings) => {
       const before = resolveTheme(theme);
       theme = settings.theme;
+      themeLook = settings.themeLook;
       // Picking a theme with a door (Missing Link) opens it through the door: the page closes into a dot, then opens.
       if (before !== resolveTheme(theme) && wantsDoor(theme)) {
         const html = document.documentElement;
         html.classList.add('is-door');
-        const t = document.startViewTransition!(() => applyTheme(theme));
+        const t = document.startViewTransition!(() => applyTheme(theme, undefined, themeLook));
         void t.finished.finally(() => html.classList.remove('is-door'));
-      } else applyTheme(theme);
+      } else applyTheme(theme, undefined, themeLook);
     },
   });
   // Chrome tells us whether ATO is pinned, and when that changes; only the user can change it.
