@@ -97,7 +97,13 @@ export function mountApp(container: HTMLElement, browser: BrowserPort | null, in
     const mark = root.querySelector<HTMLElement>('.brand-logo');
     if (mark && mark !== logo?.el) {
       logo?.stop();
-      logo = { el: mark, stop: attachHoverSpin(mark, (deg) => drawBrandMark(mark, deg), MARK_START) };
+      let angle = MARK_START;
+      const stopSpin = attachHoverSpin(mark, (deg) => drawBrandMark(mark, (angle = deg)), MARK_START);
+      // A theme change (settings changed while open, the gallery's tabs) swaps the pixel
+      // logo and the vector one: redraw, or the last theme's drawing stays.
+      const themeWatch = new MutationObserver(() => drawBrandMark(mark, angle));
+      themeWatch.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['data-theme', 'data-variant'] });
+      logo = { el: mark, stop: () => (stopSpin(), themeWatch.disconnect()) };
     }
     // A render can remove the focused element (review replaces the search field):
     // keep focus in the popup, or keys stop reaching it.
