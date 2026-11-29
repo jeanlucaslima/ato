@@ -1,6 +1,6 @@
 # Theme checklist
 
-What a theme needs before it ships, learned from Poster's fixes and Missing Link's build (2026-11-28). A palette alone is not a theme: most of the bugs were in states nobody looked at, or in one theme rule quietly replacing a shared one.
+How to build one: [Creating a theme](creating-themes.md). What a theme needs before it ships, learned from Poster's fixes and Missing Link's build (2026-11-28). A palette alone is not a theme: most of the bugs were in states nobody looked at, or in one theme rule quietly replacing a shared one.
 
 ## Every state, not just the list
 

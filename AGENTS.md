@@ -32,6 +32,7 @@ After a change meant to be tried in Chrome, run `npm run build`: the dev copy is
 - Rendering is a pure function of `PopupModel`. Text goes in as text nodes, never `innerHTML` with data. Motion is decorative: state never waits on an animation, and reduced motion turns it off.
 - Every new popup state gets a gallery fixture in `src/dev/fixtures.ts`.
 - Keep interactions under a frame at 2,000 tabs; run `npm run perf` after touching `derive`, `update` or the planner.
+- Adding a theme: follow [docs/creating-themes.md](docs/creating-themes.md) and hold it to [docs/theme-checklist.md](docs/theme-checklist.md).
 - Adding a setting: add it to `Settings`, `DEFAULT_SETTINGS` and `CHOICES` in `core/settings.ts`, give it a control in `ui/settings-page.ts`, and map it in `policyOf` if the planner needs it.
 - No host permissions: `tabs` already exposes URLs, and favicons load as `<img>`. Justifications for each permission are in [docs/STORE_LISTING.md](docs/STORE_LISTING.md).
 - Mockups and prototypes go in the repo, normally in the gallery.
