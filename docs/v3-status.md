@@ -113,3 +113,36 @@ Done for 3.0 (each with tests; the closing rules also with fast-check properties
 3.0.0 was merged into `main` and tagged `v3.0.0`. 3.0.1 is on `fix/3.0.1`; merging, tagging and uploading it are the owner's call.
 
 Later: `publicSuffix` grouping (plan step 5), the `browser.*` namespace, hold-⌥ ages, "by window" chips, drawing only visible rows past 5,000 tabs.
+
+## Theme backlog
+
+Moved from the theme checklist (2026-11-29), which now holds only checks.
+
+### Missing Link: what's next
+
+- **The small logo.** At 14 pixels (2px each) every style read as a gold nugget, not an icosahedron: too few faces, merged by three shades, and seam lines that looked like cracks. It is now 28 pixels in its 28px box (1px each) with `edges`, every front edge traced in the outline's dark brown, which reads as a die at every frame of the turn. The gallery's Logos section keeps the 14- and 28-pixel styles side by side, day and night. If it should look chunkier, the next step is a hand-drawn sprite sheet for a few angles, not a smaller grid.
+- **The settings title relic** (44 pixels) is good; check it at other spin angles, the outline can thicken where two edges meet.
+- **The toolbar icon** stays the real PNG; no theme changes it.
+- No characters, names, catchphrases or logos from any game (the Triforce, a fairy that says "Hey, listen!"): the store risk was weighed and declined. The genre's vocabulary (pixels, dungeons, chests, hearts, keys, iris doors, text boxes) is fine.
+
+### Blueprint: promotion
+
+Blueprint is a prototype (`src/dev/proto-themes.css`); its promotion notes are there (the selected tab zooms like a game menu; light and dark following the OS, dark being the Prussian-blue sheet). Give it the same pass Missing Link got:
+
+- Light and dark, both through every fixture, against the theme checklist.
+- The zoom on the cursor row: check it never shifts text under the pointer, never overlaps the row above or below, and that it stops with reduced motion.
+- Crop marks as the cursor: visible on every kind of row, including the duplicates bar and Now playing.
+- Its ruler and dimension lines: never under text, never shifting layout.
+- Its own icons where they help (a drafting tool for settings?), drawn in the theme's linework.
+- A preview card that shows both light and dark, like System's: `dayNight: true` and `data-variant`, as above.
+- Concretely: move the `BLUEPRINT` block out of `src/dev/proto-themes.css` into `src/ui/theme-blueprint.css`; write the dark sheet (Prussian blue, white and pale-cyan lines, a faint white grid) as the night variant; build the zoom as a transform on the cursor row (`scale: 1.03` with `transform-origin` at its left edge, so text under the pointer moves least), off with reduced motion, and check it at 2,000 tabs (`npm run perf` and scrolling in the real popup).
+
+### Cyber: review
+
+Cyber shipped before this checklist; give it the full pass:
+
+- Its cursor on the duplicates bar was invisible until the outline fix; check every other kind of row, and hovers inside them.
+- Glows and the grid: contrast of text over the glowing panels, and whether the glow still reads with the dimmer grid.
+- Scanlines over the popup: do they cost frames when scrolling a long list?
+- Its sliders icon: consistent weight with the rest of its linework.
+- Motion: the pulsing dot and glows stop with reduced motion.
