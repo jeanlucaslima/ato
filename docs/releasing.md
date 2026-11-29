@@ -97,7 +97,7 @@ One commit, `chore: <version>`, with:
 1. The working tree is clean and at the release commit (`git status` shows nothing): `npm run zip` builds whatever is on disk, not the commit.
 2. `main` fast-forwards to the release commit and is pushed. No PR.
 3. Tag `v<version>` on that commit and push the tag.
-4. `npm run zip` → `ato-v<version>.zip` (the store build: "ATO", ⌘U).
+4. `npm run zip` → `ato-v<version>.zip` (the store build: "ATO", ⌘U). It leaves the store build in `dist/`; run `npm run build` afterwards, or the dev copy loaded from `dist/` becomes "ATO" on reload.
 5. A GitHub release for the tag, titled `ATO <version>`, with the release notes as its body and the zip attached. It can wait as a draft; publishing it is part of the release.
 6. The owner uploads the zip to the Chrome Web Store and checks the listing text and images there.
 
