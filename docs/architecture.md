@@ -61,6 +61,7 @@ Minimum Chrome 157 (`minimum_chrome_version`), so no feature detection: `splitVi
 | `protectGroups` | `true`, `false` | planner, bulk closes |
 | `view` | `tabs`, `sites`, `windows` | where the popup opens |
 | `scope` | `all`, `current` | which windows the popup starts on (search always covers all) |
-| `theme` | `graphite` and eight more (`THEMES`), or `system` | popup, settings page |
+| `theme` | `system` or one of the themes in `THEMES` | popup, settings page |
+| `themeLook` | `auto`, `day`, `night` | a day-and-night theme's look (`data-variant`) |
 | `badge` | `duplicates`, `all`, `off` | worker |
 | `badgeColor` | `#dc2626` … (`BADGE_COLORS`) | worker |
