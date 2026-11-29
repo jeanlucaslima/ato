@@ -4,6 +4,8 @@ The chores before, during and after a release, in order. Written after 3.3.0 was
 
 **Who decides.** A release happens only when the owner says "release" for this version. A plan that ends in "release" is not a go. Until then, work stays local on `main` or a branch: no push, no tag, no GitHub release. The Chrome Web Store upload is always the owner's.
 
+**Dogfood before the store.** A version reaches the Chrome Web Store only after the owner has used that exact build as their own ATO for a while. The GitHub release comes first and is the build to live with; the store upload follows once it has held up in daily use. Anything found meanwhile ships as the next patch, and the store gets that one instead.
+
 ## What kind of release
 
 | | Patch (3.3.1) | Minor (3.4.0) | Major (4.0.0) |
@@ -99,10 +101,10 @@ One commit, `chore: <version>`, with:
 5. A GitHub release for the tag, titled `ATO <version>`, with the release notes as its body and the zip attached. It can wait as a draft; publishing it is part of the release.
 6. The owner uploads the zip to the Chrome Web Store and checks the listing text and images there.
 
-**A pushed tag never moves.** If something is found after the tag is pushed, even while its GitHub release is still a draft, the fix ships as the next patch version, and the draft is either published as it is or deleted with its tag left in place and said so in the next notes. 3.3.0 is in exactly this state: tagged and pushed, its release a draft, with fixes on `main` after it.
+**A pushed tag never moves**, with one exception. If something is found after the tag is pushed, the fix ships as the next patch version. The exception is a version that was never published anywhere: its GitHub release is still a draft with no downloads, and it was never uploaded to the store. The owner may re-cut it: move the tag to the new release commit, force-push the tag, rebuild the zip and replace the draft's asset and notes. 3.3.0 was re-cut this way on 2026-11-29, after it had been tagged before Missing Link was finished.
 
 ## 7. After
 
-- Check the shipped build, not the dev copy: unzip `ato-v<version>.zip` into a folder and load that folder unpacked (it is named "ATO" with ⌘U, like the store copy, so disable the store copy while you try it), or update from the store when it's approved.
+- Dogfood it (see "Who decides") before the store upload. Check the shipped build, not the dev copy: unzip `ato-v<version>.zip` into a folder and load that folder unpacked (it is named "ATO" with ⌘U, like the store copy, so disable the store copy while you try it), or update from the store when it's approved.
 - Note anything the release taught here or in the theme checklist.
 - Start the next version's notes as fixes land, so step 4 is a review, not a rewrite.
