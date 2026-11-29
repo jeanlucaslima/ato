@@ -430,6 +430,8 @@
 /* Choices: the chosen one sits in a gold slot */
 [data-theme='missing-link'] .settings .choice { background: var(--canvas); border: 0; box-shadow: inset 0 0 0 1px var(--line); }
 [data-theme='missing-link'] .settings .choice-opt span { font-family: var(--ml-font); font-size: 17px; }
+/* The looks in the chosen theme card: a small navy box like the dialogs, so the gold pick reads by day too */
+[data-theme='missing-link'] .settings .theme-looks { --canvas: var(--ml-dialog); --raised: #2f3a7e; --ink: #f6f3ff; --ink-2: #cfd3f4; padding: 4px; box-shadow: inset 0 0 0 2px var(--ml-gold), 2px 2px 0 rgb(0 0 0 / 0.3); }
 [data-theme='missing-link'] .settings .choice-opt input:checked + span { background: var(--raised); color: var(--ml-gold); font-weight: 400; box-shadow: inset 0 0 0 2px var(--ml-gold); }
 /* Switches: a square pixel toggle */
 /* Switches: a pixel toggle. A square, bevelled knob that moves in steps; off it's grey on
@@ -458,10 +460,10 @@
     linear-gradient(var(--b), var(--b)) left bottom / 14px 4px no-repeat, linear-gradient(var(--b), var(--b)) left bottom / 4px 14px no-repeat,
     linear-gradient(var(--b), var(--b)) right bottom / 14px 4px no-repeat, linear-gradient(var(--b), var(--b)) right bottom / 4px 14px no-repeat;
 }
-[data-theme='missing-link'] .theme-card:is(:hover, :has(input:focus-visible))::after { opacity: 1; animation: ml-cursor 0.8s steps(1) infinite; }
-[data-theme='missing-link'] .theme-card:has(input:focus-visible) { outline: 0; }
+[data-theme='missing-link'] .theme-card:is(:hover, :has(.theme-pick > input:focus-visible))::after { opacity: 1; animation: ml-cursor 0.8s steps(1) infinite; }
+[data-theme='missing-link'] .theme-card:has(.theme-pick > input:focus-visible) { outline: 0; }
 @keyframes ml-cursor { 50% { --b: #c0392b; } }
-@media (prefers-reduced-motion: reduce) { [data-theme='missing-link'] .theme-card:is(:hover, :has(input:focus-visible))::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { [data-theme='missing-link'] .theme-card:is(:hover, :has(.theme-pick > input:focus-visible))::after { animation: none; } }
 [data-theme='missing-link'] .theme-card:has(input:checked) { box-shadow: 0 -2px 0 0 var(--ml-gold), 0 2px 0 0 var(--ml-gold), -2px 0 0 0 var(--ml-gold), 2px 0 0 0 var(--ml-gold); }
 [data-theme='missing-link'] .theme-card:has(input:checked) .theme-name::before { content: ''; display: inline-block; width: 8px; height: 10px; margin-right: 6px; background: var(--q-pointer) 0 0 / 8px 10px; }
 [data-theme='missing-link'] :is(.theme-name, .theme-tag) { font-family: var(--ml-font); }

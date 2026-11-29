@@ -116,15 +116,38 @@ function preview(value: Settings['theme']): HTMLElement | HTMLElement[] {
   return miniPopup(value);
 }
 
+const LOOKS: Record<Settings['themeLook'], { label: string; title: string }> = {
+  auto: { label: 'System', title: 'Day or night, as your system is' },
+  day: { label: 'Day', title: 'Always day' },
+  night: { label: 'Night', title: 'Always night' },
+};
+
+/**
+ * A theme's card. The chosen one, when the theme has a day and a night look (Missing
+ * Link), grows to offer them below its name: follow the system, or keep one.
+ */
 function themeCard(s: Settings, value: Settings['theme']): HTMLElement {
   const info = THEME_INFO[value];
+  const looks = s.theme === value && info.dayNight;
   return h(
-    'label',
-    { class: 'theme-card' },
-    h('input', { type: 'radio', name: 'theme', value, checked: s.theme === value }),
-    h('span', { class: cls('theme-preview', (value === 'system' || info.dayNight) && 'theme-preview--split'), 'aria-hidden': 'true' }, preview(value)),
-    h('span', { class: 'theme-name' }, info.name, info.isNew && h('span', { class: 'theme-new' }, 'New')),
-    h('span', { class: 'theme-tag' }, info.tagline),
+    'div',
+    { class: cls('theme-card', looks && 'has-looks') },
+    h(
+      'label',
+      { class: 'theme-pick' },
+      h('input', { type: 'radio', name: 'theme', value, checked: s.theme === value }),
+      h('span', { class: cls('theme-preview', (value === 'system' || info.dayNight) && 'theme-preview--split'), 'aria-hidden': 'true' }, preview(value)),
+      h('span', { class: 'theme-name' }, info.name, info.isNew && h('span', { class: 'theme-new' }, 'New')),
+      h('span', { class: 'theme-tag' }, info.tagline),
+    ),
+    looks &&
+      h(
+        'div',
+        { class: 'choice theme-looks', role: 'radiogroup', 'aria-label': `${info.name}: day or night` },
+        CHOICES.themeLook.map((look) =>
+          h('label', { class: 'choice-opt', title: LOOKS[look].title }, h('input', { type: 'radio', name: 'themeLook', value: look, checked: s.themeLook === look }), h('span', null, LOOKS[look].label)),
+        ),
+      ),
   );
 }
 
@@ -163,9 +186,6 @@ function themePicker(s: Settings, open: boolean): HTMLElement {
       hiddenCurrent && h('span', { class: 'theme-more-current' }, ` · using ${current}`),
       icon('chevron', 10),
     ),
-    // A theme with a day and a night look (Missing Link) can keep one whatever the OS says.
-    THEME_INFO[s.theme].dayNight &&
-      h('div', { class: 'group theme-look' }, choice(s, 'themeLook', `${current}: day or night`, { auto: 'Follow system', day: 'Always day', night: 'Always night' }, 'Its day and night looks follow your system, or keep one.')),
   );
 }
 

@@ -39,6 +39,8 @@ describe('settings page', () => {
     const container = document.createElement('div');
     await mountSettings(container, store, { version: '3' });
     expect(container.querySelector<HTMLInputElement>('input[name="themeLook"][value="auto"]')!.checked).toBe(true);
+    // The looks sit in the chosen theme's own card, not in a box of their own.
+    expect(container.querySelector('.theme-looks')!.closest('.theme-card')!.querySelector('input[name="theme"]:checked')).not.toBeNull();
     const day = container.querySelector<HTMLInputElement>('input[name="themeLook"][value="day"]')!;
     day.checked = true;
     day.dispatchEvent(new Event('change', { bubbles: true }));
