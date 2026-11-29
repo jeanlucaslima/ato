@@ -203,28 +203,32 @@ const anglePicker = h(
 );
 
 /**
- * Missing Link's popup logo is a 14-pixel sprite shown at 28px. Its line styles and
- * inner-edge golds side by side, at 1×, 2× (the popup) and 6×, on the day and night
- * header, at a few frames of the turn.
+ * Missing Link's popup logo, shown at 28px. At 14 pixels (each 2px) every style read
+ * as a gold nugget; at 28 (each 1px) the faces and edges read as an icosahedron.
+ * The grids, line styles and inner-edge golds side by side, at half size, the
+ * popup's size and 3×, on the day and night header, at a few frames of the turn.
  */
 const PX_GOLDS = ['#ffe27a', '#e3a93a', '#a8701a', '#3a2208'];
 const PX_INNER = { 'shade 3': '#a8701a', mid: '#c18a2c', deep: '#8a5a12' } as const;
 const PX_ANGLES = [100, 112, 124, 136, 148];
-const PX_VARIANTS: { label: string; lines: PixelLines; inner: keyof typeof PX_INNER }[] = [
-  { label: 'Silhouette (before)', lines: 'silhouette', inner: 'shade 3' },
-  ...(['mid', 'shade 3', 'deep'] as const).map((inner) => ({ label: `Seams, ${inner}${inner === 'deep' ? ' (chosen)' : ''}`, lines: 'seams' as const, inner })),
-  ...(['mid', 'deep'] as const).map((inner) => ({ label: `Facets, ${inner}`, lines: 'facets' as const, inner })),
+const PX_VARIANTS: { label: string; n: 14 | 28; lines: PixelLines; inner: keyof typeof PX_INNER }[] = [
+  { label: '14: silhouette', n: 14, lines: 'silhouette', inner: 'shade 3' },
+  { label: '14: seams, deep (before)', n: 14, lines: 'seams', inner: 'deep' },
+  { label: '14: facets, deep', n: 14, lines: 'facets', inner: 'deep' },
+  { label: '28: edges (chosen)', n: 28, lines: 'edges', inner: 'deep' },
+  { label: '28: facets, mid', n: 28, lines: 'facets', inner: 'mid' },
+  { label: '28: facets, deep', n: 28, lines: 'facets', inner: 'deep' },
 ];
-function pxSprite(lines: PixelLines, inner: string, deg: number, scale: number): HTMLCanvasElement {
+function pxSprite(n: number, lines: PixelLines, inner: string, deg: number, scale: number): HTMLCanvasElement {
   const c = document.createElement('canvas');
-  paintPixels(c, 14, deg, [...PX_GOLDS, inner], lines);
+  paintPixels(c, n, deg, [...PX_GOLDS, inner], lines);
   c.style.cssText = `width:${14 * scale}px;height:${14 * scale}px;image-rendering:pixelated;display:block`;
   return c;
 }
 const pixelLogoLab = h(
   'div',
   { class: 'px-lab' },
-  h('h3', null, 'Missing Link popup logo, 14px sprite'),
+  h('h3', null, 'Missing Link popup logo: 14 or 28 pixels in its 28px box'),
   ...(['#fffaea', '#232129'] as const).map((bg) =>
     h(
       'div',
@@ -234,9 +238,9 @@ const pixelLogoLab = h(
           'div',
           { class: 'px-lab-row' },
           h('span', { class: 'px-lab-label' }, v.label),
-          pxSprite(v.lines, PX_INNER[v.inner], 100, 1),
-          ...PX_ANGLES.map((deg) => pxSprite(v.lines, PX_INNER[v.inner], deg, 2)),
-          pxSprite(v.lines, PX_INNER[v.inner], 112, 6),
+          pxSprite(v.n, v.lines, PX_INNER[v.inner], 100, 1),
+          ...PX_ANGLES.map((deg) => pxSprite(v.n, v.lines, PX_INNER[v.inner], deg, 2)),
+          pxSprite(v.n, v.lines, PX_INNER[v.inner], 112, 6),
         ),
       ),
     ),

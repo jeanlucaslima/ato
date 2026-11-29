@@ -51,7 +51,7 @@ Decorative only: the app's state never waits on it, and `prefers-reduced-motion`
 
 ## Missing Link: what's next
 
-- **The small logo.** At 14 pixels the popup's relic read as a smooth gold gem. It now draws `seams` in a deep gold (`#8a5a12`): an edge only where two faces of one shade meet, since faces in different shades already read apart (drawing every edge, `facets`, crowded it). The gallery's Logos section compares the styles at 1×, 2× and 6×, day and night. Still open: a hand-drawn 14×14 sprite sheet for a few angles (the turn picking the nearest frame), if the computed seams ever look too much like cracks.
+- **The small logo.** At 14 pixels (2px each) every style read as a gold nugget, not an icosahedron: too few faces, merged by three shades, and seam lines that looked like cracks. It is now 28 pixels in its 28px box (1px each) with `edges`, every front edge traced in the outline's dark brown, which reads as a die at every frame of the turn. The gallery's Logos section keeps the 14- and 28-pixel styles side by side, day and night. If it should look chunkier, the next step is a hand-drawn sprite sheet for a few angles, not a smaller grid.
 - **The settings title relic** (44 pixels) is good; check it at other spin angles, the outline can thicken where two edges meet.
 - **The toolbar icon** stays the real PNG; no theme changes it.
 - No characters, names, catchphrases or logos from any game (the Triforce, a fairy that says "Hey, listen!"): the store risk was weighed and declined. The genre's vocabulary (pixels, dungeons, chests, hearts, keys, iris doors, text boxes) is fine.
