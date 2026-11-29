@@ -45,12 +45,20 @@ Also: a toolbar badge with the duplicate count (or all tabs) in your colour, and
 ## Fourteen themes, and some that go further
 
 <p align="center">
-  <img src="docs/screenshots/themes.png" alt="The settings page's theme picker: System, Graphite, Daylight, Paper, Onyx, Cyber (selected, glowing), Neon, Poster, Riso, Nebula, Ember, Lagoon, Sakura and Dune, each as a miniature popup in its own colours" width="480">
+  <img src="docs/screenshots/themes.png" alt="The settings page's theme picker: Missing Link (new), System, Graphite, Daylight, Paper, Onyx, Cyber (selected, glowing), Neon, Poster, Riso, Nebula, Ember, Lagoon, Sakura and Dune, each as a miniature popup in its own colours" width="480">
 </p>
 
 Graphite, Daylight and Paper are the quiet ones, and **System**, the default, switches between Daylight and Graphite with your OS. **Daylight** is neutral light that makes every signal (current, copies, audio, unloaded, keep or close) a clear mark, with a little motion. **Onyx** is true black, for OLED screens. Neon, Nebula, Ember, Lagoon, Sakura and Dune each have their own palette, and the picker previews every theme as a tiny popup in its own colours.
 
-**Missing Link** (new in 3.3) is a pixel adventure: an overworld by day and a torch-lit dungeon by night, following your OS. Boxes are item slots, messages are game text boxes, the duplicates bar has a chest that opens when you reach it, the logo is an 8-bit relic, and opening Review goes through a door: the screen closes into a pixel dot and opens on the next room. Labels are in VT323; every sprite is drawn for ATO.
+**Missing Link** (new in 3.3) is a pixel adventure: an overworld by day and a torch-lit dungeon by night. It follows your OS, or keeps the look you pick: **System · Day · Night** appear in its card when you choose it. Boxes are item slots, messages are game text boxes, the duplicates bar has a chest that opens when you reach it (and a heart that beats when there's nothing to clean), the logo is an 8-bit icosahedron that turns in frames, and opening Review goes through a door: the screen closes into a pixel dot and opens on the next room. The settings page is a game's title screen, and it opens with a short intro: tabs gather into the logo, then a door opens on the scene. Labels are in VT323; every sprite is drawn for ATO.
+
+<p align="center">
+  <img src="docs/screenshots/missing-link-day.png" alt="ATO in Missing Link by day: grass and trees under the header, item-slot boxes with notched pixel corners, a chest on the duplicates bar, a heart beside the current tab" width="300">
+  <img src="docs/screenshots/missing-link-night.png" alt="The same popup in Missing Link by night: a stone dungeon lit by two torches, the same boxes and chest in darker colours" width="300">
+</p>
+<p align="center">
+  <img src="docs/screenshots/missing-link-settings.png" alt="Missing Link's settings page title screen at night: a crescent moon and stars, the gold pixel icosahedron, ATO in red pixel letters with ADVANCED TAB ORGANIZER and the version beside it, snowy mountains below" width="480">
+</p>
 
 **Cyber** goes further than a palette: neon on near-black over a faint grid, glowing edges, text and focus rings, scanlines across the popup, and a pulsing dot on the duplicates bar. All of that is plain CSS scoped to the theme, and it respects reduced motion.
 
@@ -58,7 +66,7 @@ Graphite, Daylight and Paper are the quiet ones, and **System**, the default, sw
 
 <img src="docs/screenshots/logo-spin.gif" alt="The ATO logo, a wireframe icosahedron with solid front edges and dashed hidden edges, spinning after a drag and slowing down" width="192" align="right">
 
-The logo on the settings page is a real 3D icosahedron, redrawn as one SVG every frame: its 12 corners are turned and projected, and each of its 30 edges is drawn once, so lines keep their width at every angle. An edge is solid while either of its faces looks at you and fades to dashed as both turn away; each front corner is cut by a small pentagon shaded by the light, and nearer lines are a little heavier. It turns slowly on its own; drag it to spin it, let go mid-swipe and it keeps going, easing back to the slow turn over a few seconds. The small logo in the popup's header is a static SVG rendered from the same geometry.
+The logo on the settings page is a real 3D icosahedron, redrawn as one SVG every frame: its 12 corners are turned and projected, and each of its 30 edges is drawn once, so lines keep their width at every angle. An edge is solid while either of its faces looks at you and fades to dashed as both turn away; each front corner is cut by a small pentagon shaded by the light, and nearer lines are a little heavier. It turns slowly on its own; drag it to spin it, let go mid-swipe and it keeps going, easing back to the slow turn over a few seconds. The small logo in the popup's header is drawn from the same geometry and turns while the pointer is over it. A theme can draw either one in pixels instead, as Missing Link does.
 
 <br clear="right">
 
@@ -72,7 +80,7 @@ ATO is vanilla TypeScript with no UI framework, so keeping it quick with thousan
 - **Drawing less:** search draws the first 150 results (actions still cover all of them), and long lists use `content-visibility`.
 - **Benchmarks:** `npm run perf` times every hot path at 500 to 5,000 generated tabs. At 2,000 tabs, moving the cursor costs about 2 ms and a keystroke in search about 7 ms of script.
 
-Measured in real Chrome at 2,000 tabs, ↓ renders within a frame (median 7.6 ms, p95 11 ms). Typing in search doesn't yet: about 28 ms per keystroke, and more on a slow machine or at 5,000 tabs. The traces point at re-parsing icon SVGs and URL parsing; fixing that is next. The numbers and traces are in [docs/v3-status.md](docs/v3-status.md#301-measurements).
+Measured in real Chrome at 2,000 tabs, ↓ renders within a frame (median 7.6 ms, p95 11 ms). Typing in search doesn't yet: about 28 ms per keystroke, and more on a slow machine or at 5,000 tabs. The traces point at re-parsing icon SVGs and URL parsing; fixing that is next ([#61](https://github.com/jeanlucaslima/ato/issues/61), [#62](https://github.com/jeanlucaslima/ato/issues/62)). The numbers and traces are in [docs/v3-status.md](docs/v3-status.md#301-measurements).
 
 ## Careful about what it closes
 
@@ -80,7 +88,7 @@ Closing the wrong tab is the one thing a tab manager must not do, so the rules l
 
 - The current tab of a window, a tab playing sound and a tab in a split view are never closed by cleanup; pinned and grouped tabs are protected too, by default.
 - Every duplicate set keeps a copy, and only real duplicates under your matching are closed.
-- The 180 ms close animation is decorative: right before removing anything, ATO reads Chrome's tabs again and rechecks every rule. A tab that started playing in the meantime stays, and so does a copy of a page whose planned survivor you closed.
+- The 180 ms close animation is decorative: right before a cleanup or any other bulk close removes anything, ATO reads Chrome's tabs again and rechecks every rule. (A single tab you close yourself just closes.) A tab that started playing in the meantime stays, and so does a copy of a page whose planned survivor you closed.
 - **Undo** (⌘Z) brings back what was closed, however many tabs: the last 25 from Chrome's session history, with their back/forward history; older ones are reopened in their window, position and tab group. It runs in the background, so closing the popup doesn't interrupt it.
 
 The safety rules are [fast-check](https://fast-check.dev) properties over generated browser states. Each one also gets a mutation check: remove the guard and confirm the property fails. The undo and close paths were also checked in a real Chrome with a throwaway profile.
