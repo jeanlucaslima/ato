@@ -41,4 +41,4 @@ After a change meant to be tried in Chrome, run `npm run build`: the dev copy is
 
 - Small commits, one concern each, each passing `tsc` and the tests on its own. Check exit codes; a piped command can hide a failure.
 - Conventional commits: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`, `perf:`, `style:`.
-- A release bumps the version in both `src/manifest.json` and `package.json`.
+- A release bumps the version in both `src/manifest.json` and `package.json`. The chores before, during and after one: [docs/releasing.md](docs/releasing.md).
