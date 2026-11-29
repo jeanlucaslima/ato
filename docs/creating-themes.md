@@ -7,6 +7,8 @@ A theme is CSS scoped to `[data-theme='<id>']`, plus one entry in two TypeScript
 ## Contents
 
 1. [Three sizes of theme](#three-sizes-of-theme)
+1. [The short path: a palette-only theme](#the-short-path-a-palette-only-theme)
+1. [Words used here](#words-used-here)
 2. [Start in the gallery](#1-start-in-the-gallery)
 3. [The palette](#2-the-palette)
 4. [Light, dark, or both](#3-light-dark-or-both)
@@ -35,7 +37,30 @@ A theme is CSS scoped to `[data-theme='<id>']`, plus one entry in two TypeScript
 | Palette and effects | Tokens plus a few rules: shadows, borders, a glow | its own `src/ui/theme-<id>.css` | Daylight, Riso, Poster, Cyber |
 | A world | Its own shapes, type, sprites, motion, transitions, title screen, logo | its own file, often several hundred lines | Missing Link (about 630 lines) |
 
-Start small. A palette is a complete theme, and every step below is optional, apart from registering it and checking it.
+Start small. A palette is a complete theme. Steps 1–5 and 17 apply to every theme; steps 6–15 are for themes with effects or a world, and each is optional.
+
+## The short path: a palette-only theme
+
+1. Copy a palette block whole (Ember's, in `src/ui/themes.css`) into `src/dev/proto-themes.css`, rename it `[data-theme='<id>']`, add `<id>` to `PROTOS` in `src/dev/screens.ts`, and change the colours while watching the gallery (step 1).
+2. Set every one of the 24 tokens and `color-scheme`, and measure contrast (step 2).
+3. Move the block into `src/ui/themes.css`, remove it from `proto-themes.css` and `PROTOS`, and register it: `THEMES`, `THEME_INFO`, the tests, and every doc that names or counts themes (step 4).
+4. Check it against [the checklist](theme-checklist.md) and in the real extension (step 17).
+
+## Words used here
+
+| Word | Means |
+| --- | --- |
+| Token | A colour or value the whole app reads, such as `--canvas` (step 2) |
+| Look, variant | A day-and-night theme's day or night version; `data-variant` on the element forces one (step 3) |
+| Cursor | The row the keyboard is on (`.is-cursor`), not the mouse pointer |
+| Strip | The duplicates bar (`.strip`) |
+| Fixture | One popup state in the gallery (`src/dev/fixtures.ts`) |
+| Door | A screen transition run with the View Transitions API (step 12) |
+| Relic | Missing Link's name for the logo drawn in pixels (step 15) |
+| `--s-*` | Missing Link's sprites, one SVG each |
+| `--q-*` | Missing Link's world tokens, switched per look (from its prototype name, Quest) |
+| `--ml-*` | Missing Link's other values: its font, gold, dialog colour, door frames |
+| `lajo` | Missing Link's tiled fill of small squares, behind the cursor and the duplicates bar |
 
 ## 1. Start in the gallery
 
@@ -44,6 +69,9 @@ Start small. A palette is a complete theme, and every step below is optional, ap
 - Write the prototype in `src/dev/proto-themes.css`, scoped to `[data-theme='<id>']`. Nothing there ships.
 - Add a tab for it to `PROTOS` in `src/dev/screens.ts`; `?proto=<id>` wears it over every screen.
 - Leave settings alone until the theme is chosen for release. Holo, Blueprint and Glacier wait in the gallery this way; Riso, Poster and Missing Link started there.
+- If the theme styles a state the gallery has no fixture for, add one to `src/dev/fixtures.ts` first (rules require a fixture for every popup state anyway). Missing Link needed "Review · all cleared" before its open chest could be checked.
+
+Where the CSS ends up: a palette-only theme moves to a block in `src/ui/themes.css`; anything more moves to its own `src/ui/theme-<id>.css`. Either way, delete the prototype block and its `PROTOS` entry when it moves (step 4).
 
 ## 2. The palette
 
@@ -67,7 +95,7 @@ Every theme sets all of these, in this order (the order in `tokens.css`), and `c
 
 `--sans`, `--mono` and `--r` (the corner radius) can be overridden too.
 
-Measure contrast on the real background, translucent fills composited: 4.5:1 for small text, 3:1 for large, and again on highlighted rows and hovers. `--ink-3` is the one most often too faint.
+Measure contrast on the real background, translucent fills composited (Chrome DevTools shows the ratio in the colour picker of any `color` value): 4.5:1 for small text, 3:1 for large, and again on highlighted rows and hovers. `--ink-3` is the one most often too faint.
 
 A palette-only theme is one block in `themes.css`:
 
@@ -104,11 +132,17 @@ Turn it on with `dayNight: true` in `THEME_INFO` (step 4). From then on:
 - `applyTheme` (`src/ui/theme.ts`) sets `data-variant="day" | "night"` from the `themeLook` setting, or removes it for "System".
 - The chosen theme's card in the picker grows to offer **System · Day · Night** (`.theme-looks`, `src/ui/settings-page.ts`).
 - Its preview card shows both looks, split diagonally.
-- Add `<id>-day` and `<id>-night` to `PROTOS` and `VARIANT_OF` in `src/dev/screens.ts` for gallery tabs that force each look.
+- Add `<id>-day` and `<id>-night` to `PROTOS` and `VARIANT_OF` in `src/dev/screens.ts` for gallery tabs that force each look. They sit under "Prototypes" in the gallery even once the theme ships; that is where forced looks live.
+
+Three things that catch people:
+
+- **The night palette is written twice**, all 24 tokens in both night blocks (forced and from the OS). CSS can't share one block between a selector and a media query; only the theme's own tokens (step 7) save repetition in the rules after.
+- **Every block sets every token.** A picker card (`.mini`) can sit in a page in the other look, and a token the block forgets is inherited from the page around it.
+- **The look setting is shared.** `themeLook` (`auto`, `day`, `night` in `src/core/settings.ts`) is one setting for every day-and-night theme, shown as System · Day · Night in the chosen card.
 
 ## 4. Register it
 
-1. Move the CSS to `src/ui/theme-<id>.css` (a palette-only theme can stay a block in `themes.css`) and `@import` it at the top of `src/ui/themes.css`.
+1. Move the CSS out of `src/dev/proto-themes.css`: a palette-only theme to a block in `src/ui/themes.css`; anything more to `src/ui/theme-<id>.css`, `@import`ed at the top of `src/ui/themes.css`. Delete the prototype block and its `PROTOS` entry in `src/dev/screens.ts`.
 2. Add the id to `THEMES` in `src/core/settings.ts`. That makes it a valid setting and adds it to the picker.
 3. Add an entry to `THEME_INFO` in `src/ui/theme.ts`:
 
@@ -120,7 +154,16 @@ Turn it on with `dayNight: true` in `THEME_INFO` (step 4). From then on:
 - `isNew` lists it first in the picker with a New badge. Remove it the release after.
 - `dayNight`: see step 3.
 
-4. Update the counts the tests check (`src/ui/settings-page.test.ts`, `src/ui/theme.test.ts`), and the theme count in `README.md` and `docs/STORE_LISTING.md`.
+4. Update the tests. They check more than a count:
+   - `src/ui/settings-page.test.ts` ("offers every theme…") expects the number of cards (System plus every theme), the first card to be the one with `isNew`, and exactly one New badge.
+   - `src/ui/theme.test.ts` ("lists what is new first…") expects the `isNew` theme first in `pickerOrder`.
+
+   So a new theme marked `isNew` breaks them unless the last new theme's flag is removed in the same change, and those assertions move to the new one.
+5. Update every place that names or counts themes:
+   - `README.md`: the "… themes" heading, the prose that lists them, and `docs/screenshots/themes.png` with its alt text.
+   - `docs/STORE_LISTING.md`: the description's theme list and count, the short "what you get" line, the store image of the picker and its caption.
+   - `docs/architecture.md`: the settings table's `theme` row.
+   - The release notes for the version that ships it.
 
 ## 5. Its picker card
 
@@ -136,7 +179,7 @@ The card in the picker is the first thing people see of a theme. Check it beside
 
 ## 6. Shape, frames and type
 
-**Corners.** A hard-edged theme is square everywhere, pseudo-elements included (they can't go inside `:where()`, so list them):
+**Corners.** A hard-edged theme is square everywhere, pseudo-elements included: list `*::before` and `*::after` beside `*`. (Don't wrap them in `:where()`: pseudo-elements aren't allowed there, and the rule drops them.)
 
 ```css
 [data-theme='missing-link'] *, [data-theme='missing-link'] *::before, [data-theme='missing-link'] *::after { border-radius: 0 !important; }
@@ -218,6 +261,8 @@ Then check everything inside a highlighted row: the `×`, buttons, mute. A gener
 [data-theme='missing-link'] .btn--solid-danger:hover:not(:disabled) { background: var(--danger); filter: brightness(1.08); }
 ```
 
+The cursor and hover fill the whole row, and a theme's decoration never covers the row's own content: Missing Link's pointer sprite once sat on Now playing's bars, and hover tinted only the "go" half of the row.
+
 To find an invisible cursor quickly, in the gallery: toggle `is-cursor` on one element of each kind and compare computed styles. If nothing changes, the cursor is invisible.
 
 ## 10. Items that do a job
@@ -234,13 +279,13 @@ A theme can give the app's markers its own objects, as long as each one says the
 | Windows view | A map |
 | Review cleared | The open chest, with sparkles |
 
-Each is a pseudo-element with a sprite, and its own state rules. Two lessons: an item that shares a rule with another must not inherit its motion (the heart got the chest's sliding sheet and shifted instead of beating), and a hint must be true (a "there's more" arrow belongs only where there is more to scroll; Missing Link shows it on the shortcuts panel with `@container scroll-state(scrollable: bottom)`, and nowhere else).
+Each is a pseudo-element with a sprite, and its own state rules. Anything that reacts to the pointer reacts to the keyboard too: what changes on `:hover` also changes on `.is-cursor` (the chest first opened only for the mouse). Two more lessons: an item that shares a rule with another must not inherit its motion (the heart got the chest's sliding sheet and shifted instead of beating), and a hint must be true (a "there's more" arrow belongs only where there is more to scroll; Missing Link shows it on the shortcuts panel with `@container scroll-state(scrollable: bottom)`, and nowhere else).
 
 ## 11. Motion
 
 - Decorative only. The app's state never waits on an animation; the page works underneath from the start.
 - `prefers-reduced-motion` turns it off. `tokens.css` already stops every transition and animation; a theme's own rules that use `!important` or start motion another way (a view transition, a looping sprite) need their own `@media (prefers-reduced-motion: reduce)` block.
-- One motion at a time. A theme's screen change replaces the app's entrance effects instead of playing over them: Missing Link turns off the rows' fade-in so the list's slide is the only motion (its first version blinked).
+- One motion at a time. A theme's screen change replaces the app's entrance effects instead of playing over them: Missing Link turns off the rows' fade-in so the list's slide is the only motion (its first version blinked). And every part of a screen that moves together moves the same way: Review's header and policy note kept the app's slide beside the theme's list, and came apart.
 - Pace fits the world. Missing Link moves like an 8-bit game: `steps()`, about 8 frames a second, big steps, unhurried intros. A smooth theme eases instead.
 - Loops only where they mean something: torches flicker, the heart beats while you're on it, the cursor's corners blink. Nothing loops just to move.
 
@@ -248,9 +293,11 @@ Each is a pseudo-element with a sprite, and its own state rules. Two lessons: an
 
 A theme can play a transition when the popup enters or leaves Review, and when it is picked on the settings page.
 
-1. Set `--screen-door: iris` on the theme. `app.ts` and `options/main.ts` check it, and that the browser supports view transitions and motion is welcome.
+1. Set `--screen-door: iris` on the theme. `app.ts` and `options/main.ts` check it, and that the browser supports view transitions and motion is welcome. `iris` is the only value the code reads; it means "run a view transition", and the theme's CSS decides what it looks like.
 2. Name what changes: `[data-theme='<id>'] .popup:is(:focus, :focus-within) { view-transition-name: ato-screen; }` (the popup in focus, so the gallery's other popups stay still).
 3. Animate `::view-transition-old(ato-screen)` and `::view-transition-new(ato-screen)`. For the settings page, the root transitions while `:root.is-door` is set: animate `::view-transition-old/new(root)` under `.is-door`, and turn the root's default cross-fade off otherwise.
+
+View-transition pseudo-elements hang off the document, not the themed element, so these rules are global. Missing Link's are written as bare `::view-transition-*(ato-screen)` and `:root.is-door::view-transition-*`: a second theme with a door would play Missing Link's frames until both are keyed to their theme, as `:root[data-theme='<id>']::view-transition-old(ato-screen)` and `:root[data-theme='<id>'].is-door::view-transition-old(root)`. Key yours that way.
 
 Missing Link's door closes the old screen into a dot and opens the new one, as stepped pixel circles: 13 mask frames (`--ml-t0…12` for the tall popup, `--ml-w0…12` for the wide page), each an SVG of whole-pixel runs, stepped through by keyframes. The black between them is the image pair's background.
 
@@ -275,6 +322,8 @@ Missing Link's: sixteen browser tabs drift in from every side and gather into th
 
 It never plays when the theme is picked: that is the door's job. Replay it in the gallery with "Replay intro".
 
+`data-intro` is set on every open, in every theme, whatever the motion setting. `tokens.css` stops animations under reduced motion, but anything static styled under `[data-intro]` (a dark cover, sprites waiting to fly in) would stay on screen for six seconds. Hide it in your own `@media (prefers-reduced-motion: reduce)` block, as Missing Link does for its cover and tabs.
+
 ## 15. A pixel logo
 
 Setting `--ico-pixels` on `.brand-logo` (the popup's 28px logo) or `.settings-head .ico` (the settings title) swaps the vector icosahedron for a pixel drawing (`pixelIcosahedron` in `src/ui/icosahedron.ts`), still turning on hover or drag:
@@ -292,22 +341,26 @@ The grid must divide the box evenly: 28 or 14 in the popup's 28px box, 44 in the
 
 ## 16. Rules every theme keeps
 
-- Scope everything to `[data-theme='<id>']`, and `.mini[data-theme='<id>']` for the card. No global rules (the view-transition pseudo-elements are the one exception, and they are keyed to the theme's own `:root`).
+- Scope everything to `[data-theme='<id>']`, and `.mini[data-theme='<id>']` for the card. View-transition rules are the one place that can't be scoped to an element: key them to `:root[data-theme='<id>']` (step 12).
 - Don't fight state: shared state uses `outline`; if the theme uses `box-shadow`, it redraws the state (step 9).
 - Text stays text: themes add pseudo-elements and backgrounds, never content that carries meaning only in an image. Anything a sprite says, the app already says in words.
 - Nothing from the network: fonts bundled, sprites inline. No host permissions.
 - Original art only; no game's characters, names or logos.
-- Fast: backgrounds, filters and transitions must not make scrolling, typing or opening the popup lag at 2,000 tabs.
+- Survives forced colours (Windows high contrast). Forced colours remove backgrounds and box-shadows, so a cursor or focus drawn only with them disappears: keep an `outline` or a border on it. Test with DevTools → Rendering → Emulate CSS media feature `forced-colors: active`.
+- The toolbar icon stays the real PNG in every theme; themes don't change it.
+- Fast: backgrounds, filters and transitions must not make scrolling, typing or opening the popup lag at 2,000 tabs (how to measure: step 17).
 
 ## 17. Check it, ship it
 
 1. Walk every gallery fixture in each look, against [the checklist](theme-checklist.md): every cursor, every hover inside a highlighted row, Review and its cleared state, select mode, search with chips, the toast, the shortcuts panel scrolled, the settings page and the picker.
-2. Measure contrast where it's doubtful.
-3. Turn on reduced motion and walk it again.
-4. `npx tsc --noEmit`, `npm test`, `npm run perf`.
-5. `npm run build`, reload the dev copy in `chrome://extensions`, and use it for real: the popup at its real size, the settings page in a tab, the door, the intro.
-6. README, store listing and theme count; a line in the release notes.
-7. The release after: remove `isNew`.
+2. Measure contrast where it's doubtful, and emulate forced colours.
+3. Turn on reduced motion and walk it again, door and intro included.
+4. Switch to the theme and away again with the popup and the settings page open: nothing of it stays behind (Missing Link's pixel logo once outlived it).
+5. Measure performance in the browser. `npm run perf` times the pure code, not CSS. Open the gallery's "Tabs · thousands of duplicates (6,000 tabs)" fixture, or `/dev/screens.html?big=2000` (one popup over 2,000 generated tabs), record a DevTools Performance trace while scrolling the list and typing in search, and look for long frames from the theme's backgrounds, filters or animations.
+6. `npx tsc --noEmit`, `npm test`.
+7. `npm run build`, reload the dev copy in `chrome://extensions`, and use it for real: the popup at its real size, the settings page in a tab, the door, the intro.
+8. README, store listing, screenshots and theme count (step 4); a line in the release notes.
+9. The release after: remove `isNew`.
 
 ## Missing Link, section by section
 
@@ -332,14 +385,22 @@ The grid must divide the box evenly: 28 or 14 in the popup's 28px box, 44 in the
 
 ## Lessons from Missing Link
 
-The bugs that shipped or nearly did, and what each taught:
+What went wrong while building it, each now a rule in the step named, and a box in [the checklist](theme-checklist.md):
 
-- **A theme rule cancelled a shared one.** A `box-shadow` on the duplicates bar hid its cursor ring (Cyber, Riso); state now uses `outline`. A generic hover hid the red button's label (step 9).
-- **Two motions at once look broken.** Rows faded in under a stepped slide and the screen blinked: one motion at a time.
-- **Stepped is not always better.** A whole-width slide in steps jumped about 70px a frame and read as flashing; the screen slide is smooth, the sprites are stepped.
-- **Reused rules bring reused motion.** The all-clear heart inherited the chest's sprite-sheet slide.
-- **Hints must be true.** Blinking "more" arrows on boxes that didn't scroll promised something that didn't happen.
-- **The gallery must match the real page.** The settings frame painted a flat colour while the real page had the field; `--page-bg` now feeds both.
-- **Small pixel art loses its subject.** The 14-pixel logo was a nugget, not an icosahedron; 28 pixels with every edge traced fixed it.
-- **Colours that work on one background fail on the other.** Gold text on navy reads; gold on cream doesn't. Controls that move between surfaces (the looks in a day card) take the dialog box with them.
-- **Ask what each option is for.** The day/night choice first lived in its own box under the grid; it belongs in the card it changes.
+| What happened | Rule |
+| --- | --- |
+| A theme `box-shadow` hid the duplicates bar's cursor (Cyber, Riso); a generic hover hid the red button's label | Step 9 |
+| The pointer sprite covered Now playing's bars; hover tinted half a row | Step 9 |
+| The chest opened for the mouse, not the keyboard | Step 10 |
+| The heart inherited the chest's sliding sheet | Step 10 |
+| "More" arrows on boxes that didn't scroll | Step 10 |
+| Rows faded in under a stepped slide; Review's header slid apart from its list | Step 11 |
+| A stepped whole-screen slide read as flashing | Step 11 |
+| "Review · all cleared" had no fixture until the theme needed one | Step 1 |
+| The gallery's settings frame was flat while the real page had the field | Step 8 (`--page-bg`) |
+| The pixel logo outlived the theme when switching | Step 17 |
+| The 14-pixel logo read as a nugget | Step 15 |
+| Gold on cream was unreadable; the looks in a day card took the navy box | Step 13 |
+| Square corners missed pseudo-elements inside `:where()` | Step 6 |
+| The day/night choice lived in its own box before moving into the card | Step 3 |
+| The theme shipped 21 minutes after it landed, before its checklist pass | [Releasing](releasing.md) |
