@@ -346,7 +346,7 @@ The grid must divide the box evenly: 28 or 14 in the popup's 28px box, 44 in the
 - Text stays text: themes add pseudo-elements and backgrounds, never content that carries meaning only in an image. Anything a sprite says, the app already says in words.
 - Nothing from the network: fonts bundled, sprites inline. No host permissions.
 - Original art only; no game's characters, names or logos.
-- Survives forced colours (Windows high contrast). Forced colours remove backgrounds and box-shadows, so a cursor or focus drawn only with them disappears: keep an `outline` or a border on it. Test with DevTools → Rendering → Emulate CSS media feature `forced-colors: active`.
+- Survives forced colours (Windows high contrast). Forced colours remove backgrounds and box-shadows, so a cursor or focus drawn only with them disappears. The `forced-colors` blocks at the end of `popup.css` and `settings.css` redraw the shared cursor, frames and controls with system colours for every theme; anything new the theme draws with only a fill or a shadow needs an `outline` or a border. Test with DevTools → Rendering → Emulate CSS media feature `forced-colors: active`.
 - The toolbar icon stays the real PNG in every theme; themes don't change it.
 - Fast: backgrounds, filters and transitions must not make scrolling, typing or opening the popup lag at 2,000 tabs (how to measure: step 17).
 

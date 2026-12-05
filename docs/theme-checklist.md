@@ -35,7 +35,7 @@ Quick check in the gallery: toggle `is-cursor` on one element of each kind and c
 ## Contrast and accessibility
 
 - [ ] **Text contrast measured** on its real background, translucent fills composited: at least 4.5:1 for small text, 3:1 for large. Check highlighted rows and hovers too. Chrome DevTools shows the ratio in the colour picker of any `color` value.
-- [ ] **Forced colours** (Windows high contrast; in DevTools: Rendering → Emulate CSS media feature `forced-colors: active`): the cursor and focus still show. Forced colours remove backgrounds and box-shadows, so a cursor drawn only with them disappears; keep an `outline` or a border on it.
+- [ ] **Forced colours** (Windows high contrast; in DevTools: Rendering → Emulate CSS media feature `forced-colors: active`): the cursor and focus still show. Forced colours remove backgrounds and box-shadows, so a cursor drawn only with them disappears. The `@media (forced-colors: active)` blocks at the end of `popup.css` and `settings.css` put back the cursor, frames, switch and chosen choice for every theme; check anything the theme adds beyond those.
 - [ ] **A theme's colours never carry meaning alone**: a sprite or tint adds to the words, it doesn't replace them.
 
 ## Motion

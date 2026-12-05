@@ -337,3 +337,23 @@ button.verdict:not(:disabled):active { scale: 0.96; }
 .help { transition: opacity var(--t); }
 .help-panel { transition: translate var(--t-slow) var(--ease); }
 @starting-style { .help { opacity: 0; } .help-panel { translate: 0 24px; } }
+
+/* ---------------------------------------------------------------------------
+   Forced colours (Windows high contrast). The system drops box-shadows and
+   background colours, which is how every theme draws the cursor and most frames,
+   so here they come back as outlines and borders in system colours. !important
+   because themes zero outlines and borders with more specific selectors (Missing
+   Link's frames are all box-shadows). Nothing here applies with forced colours off.
+   --------------------------------------------------------------------------- */
+@media (forced-colors: active) {
+  /* The cursor on every kind of row, inset so it stays inside the list's clip. */
+  :is(.row, .site-row, .win-row, .play-row).is-cursor { outline: 2px solid Highlight !important; outline-offset: -2px !important; }
+  .win-row.is-cursor + .win-map { outline: 2px solid Highlight !important; outline-offset: -2px !important; }
+  .strip.is-cursor { outline: 2px solid Highlight !important; outline-offset: 1px !important; }
+  /* Frames themes draw with box-shadows get a real border. */
+  :is(.search, .playing, .strip, .toast) { border-style: solid !important; border-width: 1px !important; }
+  .btn { border: 1px solid ButtonBorder !important; }
+  .search:focus-within { outline: 2px solid Highlight !important; outline-offset: -1px; }
+  /* The view you're on: its thumb was a fill. */
+  .seg button[aria-pressed='true'] { outline: 1px solid Highlight; outline-offset: -1px; }
+}
