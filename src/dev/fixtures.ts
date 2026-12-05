@@ -160,6 +160,10 @@ export const FIXTURES: Fixture[] = [
     name: 'Sites',
     state: at({ view: 'sites', searchFocused: false, expanded: new Set(['news.ycombinator.com']), cursor: 'site:news.ycombinator.com' }),
   },
+  {
+    name: 'Sites · close youtube.com: the playing tab stays, the cursor moves on to the next site',
+    state: at({ view: 'sites', searchFocused: false, expanded: new Set(['youtube.com']), cursor: 'site:youtube.com' }),
+  },
   { name: 'Windows (tab map, groups)', state: at({ view: 'windows', searchFocused: false, openWindows: new Set([2]), cursor: 'win:2' }, GROUPED) },
   {
     name: 'Windows · Close counts only what it closes (protected stay; none left: no button)',

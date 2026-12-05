@@ -306,6 +306,13 @@ button.verdict:disabled { cursor: default; opacity: 1; }
 @keyframes row-out {
   to { height: 0; opacity: 0; translate: 24px 0; border-bottom-width: 0; }
 }
+/* A site whose every tab is closing folds away with them, header and all, so nothing
+   below it snaps up when it leaves the list. */
+.site { interpolate-size: allow-keywords; }
+.site.is-closing { overflow: hidden; pointer-events: none; animation: site-out var(--t) var(--ease) forwards; }
+@keyframes site-out {
+  to { height: 0; opacity: 0; border-bottom-width: 0; }
+}
 
 /* Review after Close: copies leave (above), then a set with nothing left to close
    folds away. Height animates from auto (interpolate-size, Chrome 129+). */

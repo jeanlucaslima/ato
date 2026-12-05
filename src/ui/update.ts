@@ -63,6 +63,23 @@ function cursorAfter(order: ItemKey[], removed: ReadonlySet<number>, cursor: Ite
   return order.slice(at + 1).find(survives) ?? order.slice(0, at).reverse().find(survives);
 }
 
+/**
+ * Where the cursor goes when a site it is on (its header or one of its tabs) is
+ * closed: the next site's header, else the one before. A site that keeps a tab
+ * re-sorts (by count, it sinks to the bottom); a cursor left on it would scroll the
+ * list after it. Undefined: the cursor was elsewhere, leave it.
+ */
+function cursorPastSite(order: ItemKey[], domain: string, cursor: ItemKey | undefined): ItemKey | undefined {
+  const head = `site:${domain}` as const;
+  const at = order.indexOf(head);
+  if (at === -1 || cursor === undefined) return undefined;
+  const end = order.findIndex((k, i) => i > at && !k.startsWith('tab:'));
+  const own = order.slice(at, end === -1 ? order.length : end);
+  if (!own.includes(cursor)) return undefined;
+  const isSite = (k: ItemKey) => k.startsWith('site:');
+  return (end === -1 ? undefined : order.slice(end).find(isSite)) ?? order.slice(0, at).reverse().find(isSite);
+}
+
 /** Drop a cursor that no longer points at anything visible; in search, fall back to the first hit. */
 function withValidCursor(state: AppState): AppState {
   const order = navOrder(deriveModel(state));
@@ -353,8 +370,11 @@ function step(state: AppState, action: Action): Result {
     }
     case 'closeTab':
       return startClose(state, tabsById(state, [action.tabId]), 'tab', false);
-    case 'closeSite':
-      return startClose(state, siteTabs(state, action.domain), 'tab', true);
+    case 'closeSite': {
+      const [s, effects] = startClose(state, siteTabs(state, action.domain), 'tab', true);
+      if (s.ui.closing === ui.closing) return [s, effects]; // nothing started closing
+      return [setUi(s, { cursor: cursorPastSite(navOrder(deriveModel(state)), action.domain, ui.cursor) ?? s.ui.cursor }), effects];
+    }
     case 'unloadSite':
       return startUnload(state, siteTabs(state, action.domain));
     case 'showAllResults':

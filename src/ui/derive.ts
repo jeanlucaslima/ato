@@ -95,6 +95,7 @@ function siteGroups(tabs: Tab[], rows: Map<number, TabRow>, ui: UiState, snapsho
     domain,
     favIconUrl: ts.find((t) => t.favIconUrl)?.favIconUrl,
     expanded: ui.expanded.has(domain),
+    closing: ts.every((t) => ui.closing.has(t.id)),
     tabs: ((spansWindows) =>
       ts.flatMap((t) => {
         const row = rows.get(t.id);

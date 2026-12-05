@@ -96,7 +96,7 @@ export function siteGroup(group: SiteGroup, cursor: string | undefined, selectio
   const isCursor = cursor === `site:${group.domain}`;
   return h(
     'div',
-    { class: cls('site', group.expanded && 'is-open'), role: 'none', 'data-key': `group:${group.domain}` },
+    { class: cls('site', group.expanded && 'is-open', group.closing && 'is-closing'), role: 'none', 'data-key': `group:${group.domain}` },
     h(
       'div',
       {

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { GROUPED, MANY_COPIES, SNAPSHOT, TABS } from '../dev/fixtures';
 import type { Action, Effect } from './actions';
+import { protection } from '../core/duplicates';
+import { domainOf } from '../core/tabs';
 import { deriveModel } from './derive';
 import { initialUi, type AppState } from './state';
 import { navOrder, update } from './update';
@@ -278,6 +280,42 @@ describe('update', () => {
   it('skips protected tabs when closing a whole site', () => {
     const [, effects] = run(start(), [{ type: 'closeSite', domain: 'mail.proton.me' }]);
     expect(closeEffects(effects).some((id) => pinnedIds.includes(id))).toBe(false);
+  });
+
+  it('moves the cursor off a closed site onto the next one, so a site that keeps a tab and re-sorts is not followed', () => {
+    const youtube = domainOf(TABS.find((t) => t.audible && t.url.includes('youtube'))!.url);
+    const s0 = start({ view: 'sites', expanded: new Set([youtube]), cursor: `site:${youtube}` });
+    const sites = listKeys(s0).filter((k) => k.startsWith('site:'));
+    const at = sites.indexOf(`site:${youtube}`);
+    const [s] = run(s0, [{ type: 'closeSite', domain: youtube }]);
+    expect(s.ui.closing.size).toBeGreaterThan(0);
+    expect(s.ui.cursor).toBe(sites[at + 1]);
+    // The playing tab stays, so the site does not fold away.
+    const screen = deriveModel(s).screen;
+    expect(screen.kind === 'sites' && screen.groups.find((g) => g.domain === youtube)?.closing).toBe(false);
+    // From one of its tabs too; the last site falls back to the one before.
+    const tab = listKeys(s0).find((k, i) => k.startsWith('tab:') && i > listKeys(s0).indexOf(`site:${youtube}`))!;
+    expect(run(setCursor(s0, tab), [{ type: 'closeSite', domain: youtube }])[0].ui.cursor).toBe(sites[at + 1]);
+    const last = sites.at(-1)!.slice(5);
+    expect(run(start({ view: 'sites', cursor: `site:${last}` }), [{ type: 'closeSite', domain: last }])[0].ui.cursor).toBe(sites.at(-2));
+  });
+
+  it('leaves the cursor where it is when a site it is not on closes', () => {
+    const s0 = start({ view: 'sites' });
+    const [first, second] = listKeys(s0).filter((k) => k.startsWith('site:'));
+    const [s] = run(setCursor(s0, first!), [{ type: 'closeSite', domain: second!.slice(5) }]);
+    expect(s.ui.cursor).toBe(first);
+  });
+
+  it('folds a site away, header and all, when every tab in it is closing', () => {
+    const s0 = start({ view: 'sites' });
+    const screen0 = deriveModel(s0).screen;
+    if (screen0.kind !== 'sites') throw new Error('expected sites');
+    const free = (domain: string) => TABS.filter((t) => domainOf(t.url) === domain).every((t) => protection(t, s0.ui.policy, SNAPSHOT.focusedWindowId) === null);
+    const open = screen0.groups.find((g) => free(g.domain))!;
+    const [s] = run(s0, [{ type: 'closeSite', domain: open.domain }]);
+    const screen = deriveModel(s).screen;
+    expect(screen.kind === 'sites' && screen.groups.find((g) => g.domain === open.domain)?.closing).toBe(true);
   });
 
   it('wraps ↑↓ around the ends of the list; paging stops at them', () => {

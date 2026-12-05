@@ -41,6 +41,8 @@ export interface SiteGroup {
   favIconUrl?: string;
   tabs: TabRow[];
   expanded: boolean;
+  /** Every tab in it is closing: the whole site folds away with them. */
+  closing: boolean;
 }
 
 import type { GroupColor } from '../core/types';
