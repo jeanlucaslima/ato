@@ -86,7 +86,7 @@
 .theme-looks .choice-opt span { padding: 4px 0; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .theme-looks { transition: none; } }
 /* Folded, the grid leaves room for the grown card. */
-.theme-fold:has(.theme-looks) { height: 290px; }
+.theme-fold:not(.is-open):has(.theme-looks) { height: 290px; }
 .theme-name { margin-top: 8px; padding: 0 2px; font-size: 13.5px; font-weight: 700; }
 .theme-card:has(input:checked) .theme-name::after { content: ' ✓'; color: var(--focus); }
 .theme-tag { padding: 0 2px; font-size: 11.5px; color: var(--ink-3); }
