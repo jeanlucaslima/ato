@@ -155,6 +155,8 @@ export type Screen =
   | { kind: 'windows'; windows: WindowGroup[] }
   | {
       kind: 'search';
+      /** The view underneath: results take over its list element rather than replacing it. */
+      view: 'tabs' | 'sites' | 'windows';
       query: string;
       /** A leading `url:` / `title:`, shown as a chip in the search field. */
       field: SearchField | null;

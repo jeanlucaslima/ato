@@ -269,6 +269,7 @@ function computeModel({ snapshot, ui }: AppState): PopupModel {
       ...base,
       screen: {
         kind: 'search',
+        view: ui.view,
         query: ui.query,
         ...(({ field, rest }) => ({ field, text: rest }))(splitField(ui.query)),
         mode: parsed.mode,

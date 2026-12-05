@@ -29,6 +29,8 @@ function hintsFor(m: PopupModel): Hint[] {
 /**
  * The scrolling list. Its key changes with the screen, so switching screens
  * swaps in a fresh element (and its enter animation) instead of morphing rows.
+ * Search keeps the key of the view under it: typing and clearing morph the same
+ * list, so no theme replays its screen entrance on a keystroke.
  */
 function list(screen: string, attrs: Record<string, string>, ...children: Child[]): HTMLElement {
   return h('div', { class: 'list', 'data-key': `list:${screen}`, ...attrs }, ...children);
@@ -76,7 +78,7 @@ function body(m: PopupModel): Child[] {
                 )),
         ),
         list(
-          'search',
+          s.view,
           { role: 'listbox', 'aria-label': 'Search results' },
           s.results.map((r) => tabRow(r, { cursor: m.cursor === `tab:${r.id}` })),
           n === 0 && s.field === 'dupe'

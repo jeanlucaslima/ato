@@ -54,6 +54,23 @@ describe('cursor-only fast path', () => {
 });
 
 describe('mountApp keyboard + a11y', () => {
+  it('keeps the same list element when typing into search and clearing it, in every view', () => {
+    for (const view of ['tabs', 'sites', 'windows'] as const) {
+      const { container, input } = mount({ view });
+      const before = container.querySelector('.list');
+      const type = (text: string) => {
+        input.value = text;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      type('c');
+      expect(container.querySelector('.list')).toBe(before);
+      expect(container.querySelector('.list')?.getAttribute('aria-label')).toBe('Search results');
+      type('');
+      expect(container.querySelector('.list')).toBe(before);
+      app?.destroy?.();
+    }
+  });
+
   it('moves the cursor from the search field and announces it', () => {
     const { container, input, press } = mount();
     expect(document.activeElement).toBe(input);
