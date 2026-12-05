@@ -32,6 +32,17 @@ describe('morph', () => {
     expect(Array.from(el.children)).toEqual([c, a, b]);
   });
 
+  it('takes out a removed keyed child without moving its siblings', () => {
+    const el = list(['a', 'b', 'c', 'd', 'e', 'f']);
+    const watch = new MutationObserver(() => {});
+    watch.observe(el, { childList: true });
+    morph(el, list(['a', 'c', 'd', 'e', 'f']));
+    const records = watch.takeRecords();
+    watch.disconnect();
+    expect(records.flatMap((r) => Array.from(r.removedNodes)).map((n) => (n as Element).getAttribute('data-key'))).toEqual(['b']);
+    expect(records.flatMap((r) => Array.from(r.addedNodes))).toEqual([]);
+  });
+
   it('replaces a node whose key changed', () => {
     const el = h('div', null, h('section', { 'data-key': 'one' }));
     const old = el.firstElementChild;

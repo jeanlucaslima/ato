@@ -44,12 +44,26 @@ function syncFormState(current: Element, next: Element): void {
 }
 
 function syncChildren(current: Element, next: Element): void {
-  const oldChildren = Array.from(current.childNodes);
   const keyed = new Map<string, Node>();
-  for (const child of oldChildren) {
+  for (const child of Array.from(current.childNodes)) {
     const key = keyOf(child);
     if (key !== null) keyed.set(key, child);
   }
+  // Keyed nodes the new tree drops leave first: left in place, they'd shift every
+  // later sibling off its index, and each would be taken out and put back (losing
+  // scroll anchoring, content-visibility sizes and starting styles).
+  const nextKeys = new Set<string>();
+  for (const child of Array.from(next.childNodes)) {
+    const key = keyOf(child);
+    if (key !== null) nextKeys.add(key);
+  }
+  for (const [key, child] of keyed) {
+    if (!nextKeys.has(key)) {
+      current.removeChild(child);
+      keyed.delete(key);
+    }
+  }
+  const oldChildren = Array.from(current.childNodes);
   const used = new Set<Node>();
   let unkeyedCursor = 0;
 
