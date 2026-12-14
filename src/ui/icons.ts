@@ -50,6 +50,27 @@ const ICONS = {
 export type IconName = keyof typeof ICONS;
 
 /**
+ * Each icon's parsed body, once per document: rows draw thousands of icons
+ * per render, and parsing the markup every time was the largest cost in the
+ * traces (#61). Callers get clones, never these nodes.
+ */
+const parsed = new WeakMap<Document, Map<IconName, DocumentFragment>>();
+
+function bodyOf(name: IconName): DocumentFragment {
+  let byName = parsed.get(document);
+  if (!byName) parsed.set(document, (byName = new Map()));
+  let body = byName.get(name);
+  if (!body) {
+    const holder = document.createElementNS(SVG_NS, 'svg');
+    holder.innerHTML = ICONS[name].body;
+    body = document.createDocumentFragment();
+    body.append(...holder.childNodes);
+    byName.set(name, body);
+  }
+  return body;
+}
+
+/**
  * Inline SVG icon in `currentColor`. Decorative unless `label` is given,
  * in which case it is exposed as an image with that accessible name.
  */
@@ -72,6 +93,6 @@ export function icon(name: IconName, size: number, label?: string): SVGSVGElemen
   } else {
     svg.setAttribute('aria-hidden', 'true');
   }
-  svg.innerHTML = def.body;
+  svg.append(bodyOf(name).cloneNode(true));
   return svg;
 }
