@@ -9,6 +9,7 @@ import { deriveModel, sameButCursor } from './derive';
 import { attachHoverSpin } from './icosahedron';
 import { resolveKey } from './keys';
 import type { ItemKey } from './model';
+import type { Opening } from './opening';
 import { keptReason } from '../core/duplicates';
 import { joinField, splitField } from '../core/search';
 import { sameBrowser } from '../core/snapshot';
@@ -31,6 +32,8 @@ export interface App {
 export interface MountOptions {
   /** Focus the search field on mount (the real popup); off in the gallery. */
   autofocus?: boolean;
+  /** A first read of the browser already under way (the real popup), used instead of starting one. */
+  opening?: Opening;
 }
 
 let mounts = 0;
@@ -245,10 +248,13 @@ export function mountApp(container: HTMLElement, browser: BrowserPort | null, in
   const refresh = () => {
     if (browser) void read(browser).then(show);
   };
-  const unsubscribe = browser?.subscribe(refresh);
+  const { opening } = options;
+  const unsubscribe = opening ? opening.follow(refresh) : browser?.subscribe(refresh);
 
   render();
-  if (!state.snapshot) refresh();
+  // The opening read came before any made here, so it is turn 0: a newer one wins. If it failed, ask again.
+  if (!state.snapshot && opening) void opening.snapshot.then((snapshot) => show({ turn: 0, snapshot }), refresh);
+  else if (!state.snapshot) refresh();
   // A right-click close in the last minute gets its undo here.
   browser?.pendingUndo().then(
     (offer) => offer && dispatch({ type: 'offerUndo', ...offer }),
