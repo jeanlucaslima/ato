@@ -10,7 +10,7 @@
 .saved { margin-top: 10px; font-size: 12px; color: var(--ink-3); }
 
 /* Logo: a 3D icosahedron turning slowly on a tilted axis, like a globe.
-   icosahedron.ts redraws one SVG each frame (drag to spin): solid edges in
+   icosahedron.ts redraws one SVG as it turns (drag to spin): solid edges in
    front, dashed behind, corners cut by small shaded facets, nearer lines a
    little heavier (--w). --ico-ink is the drawing colour; themes can set it. */
 .ico { --ico-ink: var(--ink-2); --ico-stroke: 2.7px; position: relative; width: var(--ico-size); height: var(--ico-size); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
