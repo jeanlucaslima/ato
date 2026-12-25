@@ -11,6 +11,8 @@ import { resolveKey } from './keys';
 import type { ItemKey } from './model';
 import { keptReason } from '../core/duplicates';
 import { joinField, splitField } from '../core/search';
+import { sameBrowser } from '../core/snapshot';
+import type { Snapshot } from '../core/types';
 import { failure, tallyKept, whyFailed } from './format';
 import { morph } from './morph';
 import { renderPopup } from './popup';
@@ -156,6 +158,30 @@ export function mountApp(container: HTMLElement, browser: BrowserPort | null, in
     work.catch((error: unknown) => dispatch({ type: 'effectFailed', message: failure(message, whyFailed(error)) }));
   }
 
+  /** Browser reads started so far, and the latest one shown. */
+  let reads = 0;
+  let shownRead = 0;
+
+  interface Reading {
+    turn: number;
+    snapshot: Snapshot;
+  }
+
+  async function read(port: BrowserPort): Promise<Reading> {
+    const turn = ++reads;
+    return { turn, snapshot: await port.snapshot() };
+  }
+
+  /**
+   * Replies can come back out of order: one asked for before the snapshot on screen
+   * is dropped. One that shows the same browser changes nothing, so nothing is drawn.
+   */
+  function show({ turn, snapshot }: Reading): void {
+    if (turn < shownRead) return;
+    shownRead = turn;
+    if (!state.snapshot || !sameBrowser(state.snapshot, snapshot)) dispatch({ type: 'snapshot', snapshot });
+  }
+
   /** Close for real, then report what closed; on failure, what is gone anyway. */
   async function close(effect: Extract<Effect, { kind: 'close' }>): Promise<void> {
     const port = browser!;
@@ -169,10 +195,10 @@ export function mountApp(container: HTMLElement, browser: BrowserPort | null, in
       dispatch({ type: 'closed', tabs: closed, requested: effect.tabIds, noun: effect.noun, kept: tallyKept(rechecked, effect.skipped), at: closedAt ?? at });
     } catch (error: unknown) {
       // tabs.remove can reject after closing some: those still get their undo.
-      const fresh = await port.snapshot().catch(() => null);
-      const open = new Set(fresh ? fresh.tabs.map((t) => t.id) : effect.tabIds);
+      const fresh = await read(port).catch(() => null);
+      const open = new Set(fresh ? fresh.snapshot.tabs.map((t) => t.id) : effect.tabIds);
       dispatch({ type: 'closeFailed', tabs: asked.filter((t) => !open.has(t.id)), requested: effect.tabIds, noun: effect.noun, at, why: whyFailed(error) });
-      if (fresh) dispatch({ type: 'snapshot', snapshot: fresh });
+      if (fresh) show(fresh);
     }
   }
 
@@ -217,7 +243,7 @@ export function mountApp(container: HTMLElement, browser: BrowserPort | null, in
   }
 
   const refresh = () => {
-    if (browser) void browser.snapshot().then((snapshot) => dispatch({ type: 'snapshot', snapshot }));
+    if (browser) void read(browser).then(show);
   };
   const unsubscribe = browser?.subscribe(refresh);
 
