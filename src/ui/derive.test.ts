@@ -25,6 +25,8 @@ const anyState: fc.Arbitrary<AppState> = fc
     selecting: fc.boolean(),
     closing: fc.boolean(),
     expanded: fc.boolean(),
+    helpOpen: fc.boolean(),
+    toast: fc.constantFrom(undefined, { id: 1, message: 'Closed 1 tab', undo: [SNAPSHOT.tabs[0]!] }, { id: 2, message: 'Moved' }),
   })
   .map(({ snapshot, selecting, closing, expanded, ...ui }) => ({
     snapshot,
@@ -91,7 +93,7 @@ describe('deriveModel', () => {
   });
 });
 
-describe('sharing a model between cursor positions', () => {
+describe('sharing a model between states', () => {
   it('gives what deriving from scratch gives, for any state and cursor', () => {
     fc.assert(
       fc.property(anyState, fc.array(fc.nat(), { minLength: 1, maxLength: 4 }), (state, picks) => {
@@ -104,7 +106,7 @@ describe('sharing a model between cursor positions', () => {
     );
   });
 
-  it('never carries over anything but the cursor: any other change derives anew', () => {
+  it('is right after a change to any one field, shared or not', () => {
     fc.assert(
       // One field at a time: a wholly different state would never be mistaken for the last one.
       fc.property(anyState, anyState, (a, b) => {
@@ -115,6 +117,15 @@ describe('sharing a model between cursor positions', () => {
         }
       }),
     );
+  });
+
+  it('shares the screen when only the frame changes: a toast, the help panel, focus, the selection', () => {
+    const ui = initialUi();
+    const { screen } = deriveModel({ snapshot: SNAPSHOT, ui });
+    for (const change of [{ toast: { id: 1, message: 'x' } }, { helpOpen: true }, { searchFocused: false }, { selection: new Set([1]) }]) {
+      expect(deriveModel({ snapshot: SNAPSHOT, ui: { ...ui, ...change } }).screen).toBe(screen);
+    }
+    expect(deriveModel({ snapshot: SNAPSHOT, ui: { ...ui, closing: new Set([1]) } }).screen).not.toBe(screen);
   });
 
   it('derives nothing for hover and ↑↓', () => {

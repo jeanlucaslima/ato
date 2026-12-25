@@ -159,6 +159,12 @@ function resultTabs(state: AppState): Tab[] {
   return state.snapshot ? searchTabs(state.snapshot.tabs, parseQuery(state.ui.query), state.ui.policy.match).map((h) => h.tab) : [];
 }
 
+/** `set` without the members `drop` picks; the same set when it picks none, so the list isn't drawn again for nothing. */
+function without<T>(set: ReadonlySet<T>, drop: (value: T) => boolean): ReadonlySet<T> {
+  const left = [...set].filter((value) => !drop(value));
+  return left.length === set.size ? set : new Set(left);
+}
+
 function toggleInSet<T>(set: ReadonlySet<T>, value: T, on = !set.has(value)): Set<T> {
   const copy = new Set(set);
   if (on) copy.add(value);
@@ -279,7 +285,9 @@ function step(state: AppState, action: Action): Result {
       // A tab under the cursor that vanished hands the cursor to its neighbour.
       const removed = new Set((state.snapshot?.tabs ?? []).map((t) => t.id).filter((id) => !ids.has(id)));
       const cursor = cursorAfter(navOrder(deriveModel(state)), removed, ui.cursor);
-      const next: AppState = { snapshot: action.snapshot, ui: { ...ui, selection, cursor } };
+      // A tab that is gone is done closing.
+      const closing = without(ui.closing, (id) => !ids.has(id));
+      const next: AppState = { snapshot: action.snapshot, ui: { ...ui, selection, cursor, closing } };
       return [withValidCursor(next), []];
     }
     case 'query': {
@@ -387,9 +395,8 @@ function step(state: AppState, action: Action): Result {
       return startUnload(state, resultTabs(state));
     case 'closed': {
       // Everything asked for leaves `closing`: closed, gone, or kept by the recheck.
-      const closing = new Set(ui.closing);
-      for (const id of action.requested) closing.delete(id);
-      for (const t of action.tabs) closing.delete(t.id);
+      const done = new Set([...action.requested, ...action.tabs.map((t) => t.id)]);
+      const closing = without(ui.closing, (id) => done.has(id));
       const n = action.tabs.length;
       const kept = keptTotal(action.kept) > 0 ? describeKept(action.kept) : '';
       const message = n > 0 ? `Closed ${plural(n, action.noun)}${kept && ` · kept ${kept}`}` : kept ? `Nothing closed — kept ${kept}` : 'Nothing to close';

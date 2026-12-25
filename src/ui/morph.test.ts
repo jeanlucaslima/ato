@@ -8,6 +8,15 @@ const list = (keys: string[]) =>
   h('ul', null, keys.map((k) => h('li', { 'data-key': k, class: `item-${k}` }, `text ${k}`)));
 
 describe('morph', () => {
+  it('leaves an element alone, focus and all, when the new tree has a stand-in for it', () => {
+    const make = (html: string) => Object.assign(document.createElement('div'), { innerHTML: html });
+    const current = make('<p>a</p><div data-key="list" class="list"><b>row</b></div>');
+    const list = current.querySelector('.list')!;
+    morph(current, make('<p>b</p><div data-key="list" data-morph-same></div>'));
+    expect(current.innerHTML).toBe('<p>b</p><div data-key="list" class="list"><b>row</b></div>');
+    expect(current.querySelector('.list')).toBe(list);
+  });
+
   it('leaves elements marked data-morph-keep as they are', () => {
     const el = h('div', null, h('div', { 'data-morph-keep': '', style: 'transform: rotateY(40deg)' }, 'owned'));
     const kept = el.firstElementChild!;
