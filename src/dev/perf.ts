@@ -74,12 +74,14 @@ export interface PerfRow {
   budget: number;
 }
 
-function time(fn: () => unknown, runs: number): number {
-  fn(); // warm up
+/** `prepare` makes each run its own input, untimed: a repeated input would hit the model cache. */
+function time<T>(fn: (input: T) => unknown, runs: number, prepare: (run: number) => T): number {
+  fn(prepare(0)); // warm up
   const samples: number[] = [];
-  for (let i = 0; i < runs; i++) {
+  for (let i = 1; i <= runs; i++) {
+    const input = prepare(i);
     const t0 = performance.now();
-    fn();
+    fn(input);
     samples.push(performance.now() - t0);
   }
   samples.sort((a, b) => a - b);
@@ -106,7 +108,12 @@ export function runPerf({ sizes = [500, 1000, 2000, 5000], runs = 15, render }: 
     const firstTab = `tab:${snapshot.tabs[0]!.id}` as const;
     const bigSite = snapshot.tabs[0]!.url.split('/')[2]!;
     const allWindows = new Set(snapshot.tabs.map((t) => t.windowId));
-    const add = (name: string, budget: number, fn: () => unknown) => out.push({ n, name, ms: time(fn, runs), budget });
+    const add = (name: string, budget: number, fn: () => unknown) => out.push({ n, name, ms: time(fn, runs, () => undefined), budget });
+    const addEach = <T>(name: string, budget: number, prepare: (run: number) => T, fn: (input: T) => unknown) => out.push({ n, name, ms: time(fn, runs, prepare), budget });
+    // A different key each run, as when typing.
+    const key = (run: number): Action => ({ type: 'query', text: `page ${1 + (run % 2)}` });
+    // Chrome answers every query with new tab objects.
+    const requery = (): Action => ({ type: 'snapshot', snapshot: { ...snapshot, tabs: snapshot.tabs.map((t) => ({ ...t })) } });
 
     add('planDuplicates', FRAME, () => planDuplicates(snapshot.tabs, DEFAULT_POLICY));
     add('badgeFor (worker)', FRAME, () => badgeFor(snapshot.tabs, DEFAULT_SETTINGS));
@@ -117,14 +124,16 @@ export function runPerf({ sizes = [500, 1000, 2000, 5000], runs = 15, render }: 
     add('derive · search "page 1"', FRAME, () => deriveModel(at({ query: 'page 1' })));
     add('derive · search dupe:', FRAME, () => deriveModel(at({ query: 'dupe:' })));
     add('navOrder · sites (all open)', FRAME, () => navOrder(deriveModel(at({ view: 'sites', expanded: new Set(snapshot.tabs.map((t) => t.url.split('/')[2]!)) }))));
-    add('update · type a key', FRAME, step(at({ query: 'page' }), { type: 'query', text: 'page 1' }));
+    const typing = at({ query: 'page' });
+    addEach('update · type a key', FRAME, key, (action) => update(typing, action));
     add('update · ↓ cursor', FRAME, step(at({ cursor: firstTab }), { type: 'moveCursor', delta: 1 }));
     // What a keystroke costs before drawing: the update, then the model the render needs.
     const cycle = (state: AppState, action: Action) => () => deriveModel(update(state, action)[0]);
     add('↓ cursor + model for render', FRAME, cycle(at({ cursor: firstTab }), { type: 'moveCursor', delta: 1 }));
-    add('type a key + model for render', FRAME, cycle(at({ query: 'page' }), { type: 'query', text: 'page 1' }));
+    addEach('type a key + model for render', FRAME, key, (action) => deriveModel(update(typing, action)[0]));
     add('update · pointer over row', FRAME, step(at({}), { type: 'setCursor', key: firstTab }));
-    add('update · new snapshot', FRAME, step(at({ cursor: firstTab }), { type: 'snapshot', snapshot }));
+    const browsing = at({ cursor: firstTab });
+    addEach('update · new snapshot', FRAME, requery, (action) => update(browsing, action));
     add('update · open a site', FRAME, step(at({ view: 'sites' }), { type: 'toggleSite', domain: bigSite }));
     add('update · open a window', FRAME, step(at({ view: 'windows' }), { type: 'toggleWindow', windowId: 1 }));
     add('update · close all duplicates', BEAT, step(at({}), { type: 'closeDuplicates' }));
