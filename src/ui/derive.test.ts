@@ -106,10 +106,13 @@ describe('sharing a model between cursor positions', () => {
 
   it('never carries over anything but the cursor: any other change derives anew', () => {
     fc.assert(
+      // One field at a time: a wholly different state would never be mistaken for the last one.
       fc.property(anyState, anyState, (a, b) => {
-        const next: AppState = { snapshot: a.snapshot, ui: { ...b.ui, cursor: a.ui.cursor } };
-        deriveModel(a);
-        expect(deriveModel(next)).toEqual(computeModel(next));
+        for (const key of Object.keys(b.ui) as (keyof AppState['ui'])[]) {
+          const next: AppState = { snapshot: a.snapshot, ui: { ...a.ui, [key]: b.ui[key] } };
+          deriveModel({ ...a });
+          expect(deriveModel(next)).toEqual(computeModel(next));
+        }
       }),
     );
   });
