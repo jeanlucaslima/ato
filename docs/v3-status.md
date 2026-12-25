@@ -86,6 +86,20 @@ Where a keystroke goes (typing `site` → `site1`, timed in the page with the ap
 
 Throttled, the main thread falls behind ↓'s key repeat (16 and 10 keys handled in 2 s, not 60). The max is the first key (a full render). **Hot path** (CPU profile self time inside the key tasks): `set innerHTML` comes first in all four traces (272 / 374 / 634 / 735 ms). It was `icon()` in `ui/icons.ts`: every icon of every row drawn parsed its SVG markup again (fixed, see item 0 below). Then `URL` parsing (74 to 217 ms, from `domainOf` on every tab in every derive), `removeChild`/`appendChild` and morph's `syncChildren`/`syncAttributes` (search swapping its 150 rows), and `scrollIntoView`. On ↓, `IntersectionObserverController::computeIntersections` (5–6.5 s across each trace, the `content-visibility: auto` bookkeeping for 2,000–5,000 rows) and paint dominate the frame side. The trace files are local only (`.perf-traces/`, excluded from git).
 
+**Full renders** (#60, 2026-12-25). Chrome 159, headless, dev modules, `perf.ts`'s generated tabs, Tabs view; synchronous JS of one dispatch (update, render, morph), median of 11, ms, before → after:
+
+| | 2,000 tabs, 1× | 2,000 tabs, 4× CPU | 5,000 tabs, 1× | 5,000 tabs, 4× CPU |
+| - | - | - | - | - |
+| toast shows | 21.6 → 1.4 | 96.9 → 4.1 | 52.0 → 1.5 | 215 → 6.1 |
+| toast expires | 19.7 → 1.0 | 89.9 → 3.3 | 47.8 → 1.3 | 204 → 5.5 |
+| search takes focus / loses it | 19.7 → 1.2 | 92.4 → 4.1 | 48.9 → 2.2 | 224 → 6.3 |
+| help opens | 20.3 → 3.0 | 91.3 → 8.1 | 47.0 → 3.2 | 222 → 12.7 |
+| Select mode, pointer over a row | 14.6 → 1.2 | 58.4 → 5.5 | 33.8 → 2.3 | 150 → 14.3 |
+| Select mode, ↓ | 14.9 → 1.1 | 61.1 → 5.4 | 33.5 → 2.3 | 144 → 13.0 |
+| one tab closed: toast and new list | 38.3 → 21.7 | 183 → 84.2 | 95.9 → 54.1 | 420 → 256 |
+
+Single slow samples remain (a toast once took 20 ms at 2,000 tabs and 48 ms at 5,000). Still proportional to the list, and unchanged: a row's first closing render (20 ms at 2,000 tabs, 1×), a new snapshot (19), a selection toggle (16) and a sort (33). Those are what item 3 below, drawing only the visible rows, would cut.
+
 Proposed for 3.1, in order of payoff (items 0 to 2 done, 3 not):
 0. **Parse each icon once.** Done (#61): `icon()` parses each body once per document and appends a clone. Re-traced in Chrome on 2026-12-14 (4× CPU, profiler on, load of `?big=N`). At 2,000 tabs, self time in `icon` went from 749 to 29 ms and the first-render task from 2,235 to 1,489 ms. At 5,000, `icon` went from 1,752 to 57 ms and the task from 4,029 to 2,454 ms. Gallery screenshots in every theme are pixel-identical before and after. With the profiler off the parse costs much less: `icon('close')` ×2,000 went from 22.7 to 12.7 ms at 4× CPU (4.7 to 3.3 ms at 1×), and page-load long tasks moved within their noise. So the traces overstate this cost, and profiled numbers should be read as relative.
 1. **Cursor-only states share the model.** Done (#62), with item 2; numbers below. The model depends on the cursor only through its top-level `cursor` field, so a state that differs from a derived one only in `ui.cursor` can reuse that model with the cursor swapped. Typing then derives once, ↓ not at all.

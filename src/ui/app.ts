@@ -38,11 +38,11 @@ let mounts = 0;
 /**
  * The most frequent change, pointer moves and ↑↓, only moves the cursor: patch
  * the two rows (class and aria-selected, exactly what a full render would set)
- * instead of rebuilding the list. Anything else, or Select mode (where
- * aria-selected means "selected"), returns false for a full render.
+ * instead of rebuilding the list. In Select mode a tab's aria-selected means
+ * "selected", so the cursor leaves it alone (search results can't be selected, though). Anything else returns false for a full render.
  */
 function moveCursorOnly(prev: AppState, next: AppState, root: HTMLElement): boolean {
-  if (prev.snapshot !== next.snapshot || next.ui.selection || prev.ui.cursor === next.ui.cursor) return false;
+  if (prev.snapshot !== next.snapshot || prev.ui.cursor === next.ui.cursor) return false;
   if (!sameButCursor(prev.ui, next.ui)) return false;
   const find = (key: string | undefined) => (key ? root.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`) : null);
   const from = find(prev.ui.cursor);
@@ -51,7 +51,8 @@ function moveCursorOnly(prev: AppState, next: AppState, root: HTMLElement): bool
   for (const [el, on] of [[from, false], [to, true]] as const) {
     if (!el) continue;
     el.classList.toggle('is-cursor', on);
-    if (el.hasAttribute('aria-selected')) el.setAttribute('aria-selected', String(on));
+    const meansSelected = next.ui.selection !== undefined && !next.ui.query.trim() && el.dataset.key?.startsWith('tab:');
+    if (el.hasAttribute('aria-selected') && !meansSelected) el.setAttribute('aria-selected', String(on));
   }
   return true;
 }
@@ -79,8 +80,8 @@ export function mountApp(container: HTMLElement, browser: BrowserPort | null, in
       afterRender(root);
       return;
     }
+    const next = renderPopup(deriveModel(state), root && shown ? deriveModel(shown) : undefined);
     shown = state;
-    const next = renderPopup(deriveModel(state));
     if (!root) {
       root = next;
       container.replaceChildren(root);
@@ -123,7 +124,11 @@ export function mountApp(container: HTMLElement, browser: BrowserPort | null, in
    * point assistive tech at the cursor item. IDs are per-mount: several popups can
    * share a page (the gallery).
    */
+  let linked: HTMLElement | null = null;
   function linkActiveDescendant(popup: HTMLElement, cursor: HTMLElement | null): void {
+    // The row the cursor left gives the id up: with two of them, the older one would be announced.
+    if (linked !== cursor) linked?.removeAttribute('id');
+    linked = cursor;
     const list = popup.querySelector<HTMLElement>('.list');
     if (list) list.id = `${idPrefix}-list`;
     if (cursor) cursor.id = `${idPrefix}-cursor`;
@@ -135,8 +140,15 @@ export function mountApp(container: HTMLElement, browser: BrowserPort | null, in
     }
   }
 
-  function dispatch(action: Action): void {
-    const [next, effects] = update(state, action);
+  function dispatch(...actions: Action[]): void {
+    // Several actions that belong together are drawn once, in their final state.
+    let next = state;
+    const effects: Effect[] = [];
+    for (const action of actions) {
+      const [after, more] = update(next, action);
+      next = after;
+      effects.push(...more);
+    }
     const door = next.ui.reviewOpen !== state.ui.reviewOpen && wantsDoor();
     state = next;
     // Entering or leaving Review is going through a door in a theme that sets --screen-door:
@@ -176,10 +188,15 @@ export function mountApp(container: HTMLElement, browser: BrowserPort | null, in
    * Replies can come back out of order: one asked for before the snapshot on screen
    * is dropped. One that shows the same browser changes nothing, so nothing is drawn.
    */
-  function show({ turn, snapshot }: Reading): void {
-    if (turn < shownRead) return;
+  function news({ turn, snapshot }: Reading): Action[] {
+    if (turn < shownRead) return [];
     shownRead = turn;
-    if (!state.snapshot || !sameBrowser(state.snapshot, snapshot)) dispatch({ type: 'snapshot', snapshot });
+    return !state.snapshot || !sameBrowser(state.snapshot, snapshot) ? [{ type: 'snapshot', snapshot }] : [];
+  }
+
+  function show(reading: Reading): void {
+    const actions = news(reading);
+    if (actions.length > 0) dispatch(...actions);
   }
 
   /** Close for real, then report what closed; on failure, what is gone anyway. */
@@ -192,13 +209,14 @@ export function mountApp(container: HTMLElement, browser: BrowserPort | null, in
       // Why each tab stayed: protected when the user acted (`skipped`), or by the recheck.
       const policy = effect.policy;
       const rechecked = policy ? kept.map((t) => keptReason(t, policy, effect.focusedOnly)) : [];
-      dispatch({ type: 'closed', tabs: closed, requested: effect.tabIds, noun: effect.noun, kept: tallyKept(rechecked, effect.skipped), at: closedAt ?? at });
+      // The list without them comes with the news: drawn apart, their rows would show again in between.
+      const fresh = closed.length > 0 ? await read(port).catch(() => null) : null;
+      dispatch({ type: 'closed', tabs: closed, requested: effect.tabIds, noun: effect.noun, kept: tallyKept(rechecked, effect.skipped), at: closedAt ?? at }, ...(fresh ? news(fresh) : []));
     } catch (error: unknown) {
       // tabs.remove can reject after closing some: those still get their undo.
       const fresh = await read(port).catch(() => null);
       const open = new Set(fresh ? fresh.snapshot.tabs.map((t) => t.id) : effect.tabIds);
-      dispatch({ type: 'closeFailed', tabs: asked.filter((t) => !open.has(t.id)), requested: effect.tabIds, noun: effect.noun, at, why: whyFailed(error) });
-      if (fresh) show(fresh);
+      dispatch({ type: 'closeFailed', tabs: asked.filter((t) => !open.has(t.id)), requested: effect.tabIds, noun: effect.noun, at, why: whyFailed(error) }, ...(fresh ? news(fresh) : []));
     }
   }
 

@@ -5,7 +5,9 @@
  * Children are matched by `data-key` when present, otherwise by position and tag.
  * A node whose tag or key differs is replaced, so a new key is how a render asks
  * for a fresh element (and its enter animation). An element marked
- * `data-morph-keep` in both trees is left as it is: a controller owns it.
+ * `data-morph-keep` in both trees is left as it is: a controller owns it. One marked
+ * `data-morph-same` in the new tree is a stand-in for an element that hasn't changed:
+ * the current one stays, untouched, and the render didn't have to build it.
  *
  * Speed: a keyed element whose new version is identical (native `isEqualNode`)
  * is skipped whole, so a re-render costs about the rows that changed, not the
@@ -13,6 +15,7 @@
  * attribute comparison wouldn't see.
  */
 export function morph(current: Element, next: Element): void {
+  if (next.hasAttribute('data-morph-same')) return;
   if (current.hasAttribute('data-morph-keep') && next.hasAttribute('data-morph-keep')) return;
   syncAttributes(current, next);
   syncFormState(current, next);
