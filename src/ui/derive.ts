@@ -223,16 +223,40 @@ export function displayUrl(url: string, ranges: readonly Range[]): { text: strin
  */
 const derived = new WeakMap<AppState, PopupModel>();
 
-export function deriveModel(state: AppState): PopupModel {
-  let model = derived.get(state);
-  if (!model) {
-    model = computeModel(state);
-    derived.set(state, model);
+/** The last model computed for each snapshot, and the UI state it came from. */
+const latest = new WeakMap<Snapshot, { ui: UiState; model: PopupModel }>();
+
+/** Do two UI states differ in nothing but the cursor? */
+export function sameButCursor(a: UiState, b: UiState): boolean {
+  for (const key of new Set([...Object.keys(a), ...Object.keys(b)]) as Set<keyof UiState>) {
+    if (key !== 'cursor' && a[key] !== b[key]) return false;
   }
+  return true;
+}
+
+/**
+ * The model reads the cursor only into its own `cursor` field, so a state that
+ * moved nothing but the cursor (hover, ↑↓, the first result of a search) shares
+ * the rest of the last model. `derive.test.ts` holds this against `computeModel`:
+ * a model field that starts depending on the cursor fails there.
+ */
+export function deriveModel(state: AppState): PopupModel {
+  const known = derived.get(state);
+  if (known) return known;
+  const { snapshot, ui } = state;
+  const last = snapshot ? latest.get(snapshot) : undefined;
+  let model: PopupModel;
+  if (last && sameButCursor(last.ui, ui)) model = { ...last.model, cursor: ui.cursor };
+  else {
+    model = computeModel(state);
+    if (snapshot) latest.set(snapshot, { ui, model });
+  }
+  derived.set(state, model);
   return model;
 }
 
-function computeModel({ snapshot, ui }: AppState): PopupModel {
+/** The model worked out from scratch; everything but tests goes through `deriveModel`. */
+export function computeModel({ snapshot, ui }: AppState): PopupModel {
   if (!snapshot) return { ...loadingModel(), searchFocused: ui.searchFocused, helpOpen: ui.helpOpen, scope: ui.scope };
 
   const tabs = scopedTabs(snapshot, ui);
