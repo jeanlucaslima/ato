@@ -12,6 +12,16 @@ export function domainOf(url: string): string {
   }
 }
 
+/** Sites already worked out. Tabs are never changed in place, so each keeps its answer; a new snapshot brings new tabs and the old go with it. */
+const sites = new WeakMap<Pick<Tab, 'url'>, string>();
+
+/** `domainOf` a tab's URL, parsed once per tab: every keystroke asks for every tab's site. */
+export function siteOf(tab: Pick<Tab, 'url'>): string {
+  let site = sites.get(tab);
+  if (site === undefined) sites.set(tab, (site = domainOf(tab.url)));
+  return site;
+}
+
 const COMPARABLE = /^(https?|file):/i;
 
 /** What makes two tabs the same page: the whole URL, or the URL without its `#hash` and/or `?query`. */
