@@ -15,6 +15,8 @@ Vanilla TypeScript, Vite and Vitest; no UI framework. Chrome owns the tabs; a pu
 
 One interaction: DOM event → `Action` → `update` → new state, plus `Effect`s that `app.ts` runs against the `BrowserPort` (their results come back as actions) → `deriveModel` → `renderPopup` → `morph`.
 
+Tab events refresh an open popup (`ChromeBrowser.subscribe`): batched for 120 ms, at least every 500 ms while they keep coming, and not at all for changes it doesn't show (`status`, `frozen`, `autoDiscardable`). `app.ts` drops a reply older than the snapshot on screen, and one that shows the same browser (`sameBrowser`) draws nothing.
+
 ## Closing and undo
 
 One path closes tabs, for the popup and the right-click menu alike: `closeTabs` in `ui/chrome-close.ts`, run in the worker (the popup asks with a message and runs it itself only if no worker answers).

@@ -13,7 +13,15 @@ import { fromChromeGroup, fromChromeTab } from './chrome-tab';
 export { fromChromeGroup, fromChromeTab };
 
 /** Batch bursts of tab events (a page load fires several) into one refresh. */
-const REFRESH_DEBOUNCE_MS = 120;
+export const REFRESH_DEBOUNCE_MS = 120;
+/** While events keep coming, refresh at least this often: a list that waits for quiet could wait forever. */
+export const REFRESH_MAX_WAIT_MS = 500;
+
+/**
+ * Tab changes the popup shows nothing of. A deny-list: a field Chrome adds later
+ * costs a refresh, never a stale list. (`frozen` isn't in @types/chrome yet.)
+ */
+const UNSEEN: readonly string[] = ['status', 'frozen', 'autoDiscardable'];
 
 export class ChromeBrowser implements BrowserPort {
   async snapshot(): Promise<Snapshot> {
@@ -33,14 +41,23 @@ export class ChromeBrowser implements BrowserPort {
 
   subscribe(listener: () => void): () => void {
     let timer: ReturnType<typeof setTimeout> | undefined;
+    /** When the first event of the waiting burst came. */
+    let since: number | undefined;
     const changed = () => {
+      const now = Date.now();
+      since ??= now;
       clearTimeout(timer);
-      timer = setTimeout(listener, REFRESH_DEBOUNCE_MS);
+      timer = setTimeout(() => {
+        since = undefined;
+        listener();
+      }, Math.max(0, Math.min(REFRESH_DEBOUNCE_MS, since + REFRESH_MAX_WAIT_MS - now)));
+    };
+    const updated = (_id: number, change: chrome.tabs.TabChangeInfo) => {
+      if (Object.keys(change).some((key) => !UNSEEN.includes(key))) changed();
     };
     const events: chrome.events.Event<(...args: never[]) => void>[] = [
       chrome.tabs.onCreated,
       chrome.tabs.onRemoved,
-      chrome.tabs.onUpdated,
       chrome.tabs.onMoved,
       chrome.tabs.onActivated,
       chrome.tabs.onAttached,
@@ -53,9 +70,11 @@ export class ChromeBrowser implements BrowserPort {
       chrome.tabGroups.onMoved,
     ];
     for (const event of events) event.addListener(changed);
+    chrome.tabs.onUpdated.addListener(updated);
     return () => {
       clearTimeout(timer);
       for (const event of events) event.removeListener(changed);
+      chrome.tabs.onUpdated.removeListener(updated);
     };
   }
 

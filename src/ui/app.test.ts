@@ -290,6 +290,66 @@ describe('Windows view Close button', () => {
   });
 });
 
+describe('refreshing while open', () => {
+  /** A browser whose snapshot replies the test releases, in any order. */
+  class SlowBrowser extends FakeBrowser {
+    replies: ((s: Snapshot) => void)[] = [];
+    changed = () => {};
+    override snapshot(): Promise<Snapshot> {
+      return new Promise((resolve) => this.replies.push(resolve));
+    }
+    override subscribe(listener: () => void): () => void {
+      this.changed = listener;
+      return () => {};
+    }
+  }
+  const settle = () => new Promise((r) => setTimeout(r, 0));
+  const titled = (title: string): Snapshot => ({ ...SNAPSHOT, tabs: SNAPSHOT.tabs.map((t, i) => (i === 0 ? { ...t, title } : t)) });
+
+  function open() {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const browser = new SlowBrowser(SNAPSHOT);
+    app = mountApp(container, browser, { snapshot: SNAPSHOT, ui: initialUi() });
+    return { browser, title: () => container.querySelector(`[data-key="tab:${SNAPSHOT.tabs[0]!.id}"] .row-title`)?.textContent, container };
+  }
+
+  it('never lets an older reply replace a newer one', async () => {
+    const { browser, title } = open();
+    browser.changed();
+    browser.changed();
+    browser.replies[1]!(titled('newer'));
+    await settle();
+    browser.replies[0]!(titled('older'));
+    await settle();
+    expect(title()).toBe('newer');
+    // Replies in order all show.
+    browser.changed();
+    browser.replies[2]!(titled('newest'));
+    await settle();
+    expect(title()).toBe('newest');
+  });
+
+  it('touches nothing in the page when the browser hasn’t changed', async () => {
+    const { browser, container, title } = open();
+    // The header logo draws one frame of its own after mounting: let it pass.
+    await new Promise((r) => setTimeout(r, 50));
+    const seen: MutationRecord[] = [];
+    const watch = new MutationObserver((records) => seen.push(...records));
+    watch.observe(container, { subtree: true, childList: true, attributes: true, characterData: true });
+    browser.changed();
+    browser.replies[0]!({ ...SNAPSHOT, tabs: SNAPSHOT.tabs.map((t) => ({ ...t })), now: SNAPSHOT.now + 5_000 });
+    await settle();
+    expect(seen).toHaveLength(0);
+    browser.changed();
+    browser.replies[1]!(titled('changed'));
+    await settle();
+    expect(title()).toBe('changed');
+    expect(seen.length).toBeGreaterThan(0);
+    watch.disconnect();
+  });
+});
+
 describe('undo offered when the popup opens', () => {
   it('shows the right-click close with its Undo, which restores those tabs', async () => {
     const container = document.createElement('div');
