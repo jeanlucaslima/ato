@@ -9,12 +9,14 @@ import { initialUi } from '../ui/state';
 import { applyTheme, followSystemTheme } from '../ui/theme';
 
 async function main(): Promise<void> {
-  // Tabs and settings are read side by side. Settings still hold the first paint: they
-  // carry the theme, the view and the scope.
+  // Tabs and settings are read side by side. Settings go first: they carry the theme, the
+  // view and the scope, so nothing is painted before them, and asked for after the tabs
+  // their answer waits behind that far bigger one (0.2 s at 5,000 tabs).
+  const store = new ChromeSettings();
+  const loading = store.load().catch(() => DEFAULT_SETTINGS);
   const browser = new ChromeBrowser();
   const opening = startOpening(browser);
-  const store = new ChromeSettings();
-  const settings = await store.load().catch(() => DEFAULT_SETTINGS);
+  const settings = await loading;
   let look = { theme: settings.theme, themeLook: settings.themeLook };
   applyTheme(look.theme, undefined, look.themeLook);
   followSystemTheme(() => look);

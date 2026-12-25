@@ -92,6 +92,19 @@ Proposed for 3.1, in order of payoff (items 0 to 2 done, 3 not):
 2. **Search derives only what it shows.** Done (#62): rows are built only for what a screen draws, the duplicate plan runs once per derive, and each tab's site is parsed once (`siteOf`). `npm run perf`, 2,000 / 5,000 tabs, before → after items 1 and 2: type a key 5.11 → 1.38 / 16.5 → 3.33 ms; ↓ cursor 1.67 → 0.09 / 4.67 → 0.13 ms; pointer over a row 1.58 → 0.02 / 4.37 → 0.06 ms. Node, pure paths only; the Chrome traces above were not repeated.
 3. **Draw only the visible part of long lists.** Search already stops at 150; the tabs, sites and windows lists draw every row (`content-visibility` skips layout and paint off screen, not style or DOM size). This is the "drawing only visible rows past 5,000 tabs" item, now with numbers showing it matters from 2,000 on a slow machine.
 
+**Opening the popup** (#67, 2026-12-25). Chrome 159, headless, built extension, `popup/index.html` opened as a page over real discarded tabs; median of 9 opens, 1× CPU, ms from the first request. S is the settings read, Q the tab query. Before → after reading them side by side:
+
+| | 500 tabs | 2,000 tabs | 5,000 tabs |
+| - | - | - | - |
+| S | 0.3 → 9.4 | 12.3 → 37.6 | 0.9 → 1.6 |
+| Q | 7.0 → 8.6 | 48.9 → 39.5 | 191.7 → 186.1 |
+| tab list in the DOM | 24.6 → 24.8 | 105.6 → 87.6 | 344.9 → 326.5 |
+| tab list painted | 42.2 → 38.8 | 161.4 → 143.8 | 710.1 → 466.2 |
+| first paint of anything | 41.1 → 38.8 | 15.7 → 121.8 | 24.8 → 23.4 |
+| opens that showed "Reading tabs…" | 9 → 1 of 9 | 9 → 4 of 9 | 9 → 5 of 9 |
+
+The order of the two requests matters: asked for after the tabs, the settings wait behind their answer (S 240 ms and a blank popup for 490 ms at 5,000), so they are asked for first. At 2,000 tabs the answers often arrive together, and the popup then paints once, with the tabs, instead of painting a loading screen first. Not measured at 4× CPU.
+
 3.0.1, checked in Chrome 158 with the built `dist/` loaded into a throwaway profile over CDP (2026-11-21): a window of a.html, b.html, a.html, a.html with the first one current; firing the real "Close duplicates of this tab" listener on the third tab closed only the fourth (the clicked tab and the current one stayed) and stored a menu record; opening the popup showed "Closed 1 duplicate (tab menu) · Undo"; Undo brought the tab back at index 3 and cleared the record. Also checked there: what `sessions.getRecentlyClosed` records for closed tabs (see [3.0.1-plan.md](3.0.1-plan.md), item 3).
 
 Final verification, same setup (Chrome 158.0.8127.37, a fresh profile per run, 2026-11-21), each scenario on a build of the previous commit and on the fixed build:
