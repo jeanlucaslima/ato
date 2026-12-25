@@ -1,7 +1,7 @@
 /** Browser snapshot + UI state → the PopupModel the renderer draws. */
 import { applyOverrides, planDuplicates, protection, tabsToClose, type DuplicateSet as PlanSet } from '../core/duplicates';
 import { parseQuery, searchTabs, splitField } from '../core/search';
-import { countCopies, domainOf, duplicateKey, formatAge, pathOf } from '../core/tabs';
+import { countCopies, duplicateKey, formatAge, pathOf, siteOf } from '../core/tabs';
 import type { Snapshot, Tab } from '../core/types';
 import { loadingModel, type DuplicateCopy, type DuplicateSet, type GroupLabel, type WindowGroup, type WindowRun, type PopupModel, type Range, type SiteGroup, type TabRow } from './model';
 import type { AppState, UiState } from './state';
@@ -19,7 +19,7 @@ export function duplicatePlan(snapshot: Snapshot, ui: UiState): PlanSet[] {
 }
 
 function toRow(tab: Tab, snapshot: Snapshot, copies: Map<string, number>, ui: UiState): TabRow {
-  const domain = domainOf(tab.url);
+  const domain = siteOf(tab);
   const key = duplicateKey(tab, ui.policy.match);
   const count = key ? (copies.get(key) ?? 0) : 0;
   return {
@@ -52,7 +52,7 @@ function sortTabs(tabs: Tab[], ui: UiState, copies: Map<string, number>): Tab[] 
     case 'title':
       return tabs.sort(byTitle);
     case 'site':
-      return tabs.sort((a, b) => domainOf(a.url).localeCompare(domainOf(b.url)) || byTitle(a, b));
+      return tabs.sort((a, b) => siteOf(a).localeCompare(siteOf(b)) || byTitle(a, b));
     case 'copies':
       return tabs.sort((a, b) => copiesOf(b) - copiesOf(a) || key(a).localeCompare(key(b)));
   }
@@ -77,11 +77,11 @@ function nestedDetail(tab: Tab, row: TabRow, spansWindows: boolean, windowOf: (t
     .join(' · ');
 }
 
-function siteGroups(tabs: Tab[], rows: Map<number, TabRow>, ui: UiState, snapshot: Snapshot): SiteGroup[] {
+function siteGroups(tabs: Tab[], copies: Map<string, number>, ui: UiState, snapshot: Snapshot): SiteGroup[] {
   const windowOf = windowNumbers(snapshot);
   const groups = new Map<string, Tab[]>();
   for (const tab of tabs) {
-    const domain = domainOf(tab.url) || 'Other';
+    const domain = siteOf(tab) || 'Other';
     const group = groups.get(domain);
     if (group) group.push(tab);
     else groups.set(domain, [tab]);
@@ -97,9 +97,9 @@ function siteGroups(tabs: Tab[], rows: Map<number, TabRow>, ui: UiState, snapsho
     expanded: ui.expanded.has(domain),
     closing: ts.every((t) => ui.closing.has(t.id)),
     tabs: ((spansWindows) =>
-      ts.flatMap((t) => {
-        const row = rows.get(t.id);
-        return row ? [{ ...row, detail: nestedDetail(t, row, spansWindows, windowOf) }] : [];
+      ts.map((t) => {
+        const row = toRow(t, snapshot, copies, ui);
+        return { ...row, detail: nestedDetail(t, row, spansWindows, windowOf) };
       }))(new Set(ts.map((x) => x.windowId)).size > 1),
   }));
 }
@@ -147,7 +147,7 @@ function windowGroups(snapshot: Snapshot, ui: UiState): WindowGroup[] {
         n: i + 1,
         current: id === snapshot.focusedWindowId,
         tabCount: tabs.length,
-        siteCount: new Set(tabs.map((t) => domainOf(t.url) || 'Other')).size,
+        siteCount: new Set(tabs.map((t) => siteOf(t) || 'Other')).size,
         groupCount: runs.filter((r) => r.group).length,
         duplicates: tabs.filter((t) => extras.has(t.id)).length,
         closable: tabs.filter((t) => protection(t, ui.policy, snapshot.focusedWindowId) === null && !ui.closing.has(t.id)).length,
@@ -160,14 +160,14 @@ function windowGroups(snapshot: Snapshot, ui: UiState): WindowGroup[] {
     });
 }
 
-function reviewSets(plan: PlanSet[], snapshot: Snapshot, ui: UiState, rows: ReadonlyMap<number, TabRow>): DuplicateSet[] {
+function reviewSets(plan: PlanSet[], snapshot: Snapshot, ui: UiState, copies: Map<string, number>): DuplicateSet[] {
   const windowOf = windowNumbers(snapshot);
   const where = (t: Tab) => `Window ${windowOf(t)} · tab ${t.index + 1}`;
   return plan.map((set): DuplicateSet => {
     const first = set.copies[0]?.tab;
-    const copies = set.copies.map(({ tab, decision }): DuplicateCopy => ({
+    const drawn = set.copies.map(({ tab, decision }): DuplicateCopy => ({
       tabId: tab.id,
-      row: rows.get(tab.id) ?? toRow(tab, snapshot, new Map(), ui),
+      row: toRow(tab, snapshot, copies, ui),
       location: where(tab),
       locked: protection(tab, ui.policy) !== null,
       closing: ui.closing.has(tab.id),
@@ -177,11 +177,11 @@ function reviewSets(plan: PlanSet[], snapshot: Snapshot, ui: UiState, rows: Read
           : { action: 'close' as const, age: formatAge(snapshot.now - tab.lastAccessed) },
     }));
     const closers = set.copies.filter((c) => c.decision.action === 'close').map((c) => c.tab);
-    const keepers = copies.filter((c) => c.verdict.action === 'keep');
+    const keepers = drawn.filter((c) => c.verdict.action === 'keep');
     return {
       key: set.key,
       title: first?.title || set.key,
-      domain: first ? domainOf(first.url) : '',
+      domain: first ? siteOf(first) : '',
       favIconUrl: set.copies.find((c) => c.tab.favIconUrl)?.tab.favIconUrl,
       address: displayUrl(set.key, []).text,
       kept: keepers.length === 1 ? keepers[0]!.location : `${keepers.length} kept`,
@@ -189,7 +189,7 @@ function reviewSets(plan: PlanSet[], snapshot: Snapshot, ui: UiState, rows: Read
       resolving: closers.length > 0 && closers.every((t) => ui.closing.has(t.id)),
       size: set.copies.length,
       toClose: closers.filter((t) => !ui.closing.has(t.id)).length,
-      copies,
+      copies: drawn,
     };
   });
 }
@@ -223,28 +223,52 @@ export function displayUrl(url: string, ranges: readonly Range[]): { text: strin
  */
 const derived = new WeakMap<AppState, PopupModel>();
 
-export function deriveModel(state: AppState): PopupModel {
-  let model = derived.get(state);
-  if (!model) {
-    model = computeModel(state);
-    derived.set(state, model);
+/** The last model computed for each snapshot, and the UI state it came from. */
+const latest = new WeakMap<Snapshot, { ui: UiState; model: PopupModel }>();
+
+/** Do two UI states differ in nothing but the cursor? */
+export function sameButCursor(a: UiState, b: UiState): boolean {
+  for (const key of new Set([...Object.keys(a), ...Object.keys(b)]) as Set<keyof UiState>) {
+    if (key !== 'cursor' && a[key] !== b[key]) return false;
   }
+  return true;
+}
+
+/**
+ * The model reads the cursor only into its own `cursor` field, so a state that
+ * moved nothing but the cursor (hover, ↑↓, the first result of a search) shares
+ * the rest of the last model. `derive.test.ts` holds this against `computeModel`:
+ * a model field that starts depending on the cursor fails there.
+ */
+export function deriveModel(state: AppState): PopupModel {
+  const known = derived.get(state);
+  if (known) return known;
+  const { snapshot, ui } = state;
+  const last = snapshot ? latest.get(snapshot) : undefined;
+  let model: PopupModel;
+  if (last && sameButCursor(last.ui, ui)) model = { ...last.model, cursor: ui.cursor };
+  else {
+    model = computeModel(state);
+    if (snapshot) latest.set(snapshot, { ui, model });
+  }
+  derived.set(state, model);
   return model;
 }
 
-function computeModel({ snapshot, ui }: AppState): PopupModel {
+/** The model worked out from scratch; everything but tests goes through `deriveModel`. */
+export function computeModel({ snapshot, ui }: AppState): PopupModel {
   if (!snapshot) return { ...loadingModel(), searchFocused: ui.searchFocused, helpOpen: ui.helpOpen, scope: ui.scope };
 
   const tabs = scopedTabs(snapshot, ui);
   const copies = countCopies(tabs, ui.policy.match);
-  const rows = new Map(tabs.map((t) => [t.id, toRow(t, snapshot, copies, ui)]));
-  const plan = duplicatePlan(snapshot, ui);
+  // What cleanup would close; review shows the same plan with the user's flips on top.
+  const planned = planDuplicates(tabs, ui.policy);
   const base = {
     tabCount: tabs.length,
-    siteCount: new Set(tabs.map((t) => domainOf(t.url) || 'Other')).size,
+    siteCount: new Set(tabs.map((t) => siteOf(t) || 'Other')).size,
     windowCount: new Set(tabs.map((t) => t.windowId)).size,
     windowTotal: new Set(snapshot.tabs.map((t) => t.windowId)).size,
-    duplicates: { extra: tabsToClose(planDuplicates(tabs, ui.policy)).filter((t) => !ui.closing.has(t.id)).length, sets: plan.length },
+    duplicates: { extra: tabsToClose(planned).filter((t) => !ui.closing.has(t.id)).length, sets: planned.length },
     scope: ui.scope,
     searchFocused: ui.searchFocused,
     helpOpen: ui.helpOpen,
@@ -258,12 +282,13 @@ function computeModel({ snapshot, ui }: AppState): PopupModel {
   };
 
   if (ui.reviewOpen) {
-    return { ...base, screen: { kind: 'review', keep: ui.policy.keep, protectGroups: ui.policy.protectGroups, sets: reviewSets(plan, snapshot, ui, rows) } };
+    return { ...base, screen: { kind: 'review', keep: ui.policy.keep, protectGroups: ui.policy.protectGroups, sets: reviewSets(applyOverrides(planned, ui.overrides, ui.policy), snapshot, ui, copies) } };
   }
 
   if (ui.query.trim()) {
     const parsed = parseQuery(ui.query);
-    const allCopies = countCopies(snapshot.tabs, ui.policy.match);
+    // Search covers every window; the counts above cover the scope.
+    const allCopies = ui.scope === 'all' ? copies : countCopies(snapshot.tabs, ui.policy.match);
     const hits = searchTabs(snapshot.tabs, parsed, ui.policy.match);
     return {
       ...base,
@@ -289,9 +314,9 @@ function computeModel({ snapshot, ui }: AppState): PopupModel {
   }
 
   if (ui.view === 'sites') {
-    return { ...base, screen: { kind: 'sites', sort: ui.siteSort, groups: siteGroups(tabs, rows, ui, snapshot) } };
+    return { ...base, screen: { kind: 'sites', sort: ui.siteSort, groups: siteGroups(tabs, copies, ui, snapshot) } };
   }
 
-  const sorted = sortTabs(tabs, ui, copies);
-  return { ...base, screen: { kind: 'tabs', sort: ui.tabSort, rows: sorted.map((t) => rows.get(t.id)).filter((r): r is TabRow => !!r) } };
+  const rows = sortTabs(tabs, ui, copies).map((t) => toRow(t, snapshot, copies, ui));
+  return { ...base, screen: { kind: 'tabs', sort: ui.tabSort, rows } };
 }

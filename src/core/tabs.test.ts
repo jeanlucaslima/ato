@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { domainOf, duplicateKey, formatAge, pathOf } from './tabs';
+import { domainOf, duplicateKey, formatAge, pathOf, siteOf } from './tabs';
 
 describe('domainOf', () => {
   it.each([
@@ -10,6 +10,20 @@ describe('domainOf', () => {
     ['about:blank', ''],
     ['not a url', ''],
   ])('%s → %s', (url, expected) => expect(domainOf(url)).toBe(expected));
+});
+
+describe('siteOf', () => {
+  it('is the domain of the tab’s URL, asked once or many times', () => {
+    fc.assert(
+      fc.property(fc.oneof(fc.webUrl(), fc.constantFrom('about:blank', '', 'not a url', 'https://www.a.test/')), (url) => {
+        const tab = { url };
+        expect(siteOf(tab)).toBe(domainOf(url));
+        expect(siteOf(tab)).toBe(domainOf(url));
+        // A tab that navigated is a new object, with its own answer.
+        expect(siteOf({ ...tab, url: 'https://b.test/' })).toBe('b.test');
+      }),
+    );
+  });
 });
 
 describe('duplicateKey', () => {

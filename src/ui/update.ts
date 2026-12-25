@@ -4,7 +4,7 @@
  */
 import { isSplit, protection, tabsToClose, type Protection } from '../core/duplicates';
 import { parseQuery, searchTabs, splitField } from '../core/search';
-import { domainOf } from '../core/tabs';
+import { siteOf } from '../core/tabs';
 import type { Tab } from '../core/types';
 import type { Action, Effect } from './actions';
 import { deriveModel, duplicatePlan, extraCopies, scopedTabs } from './derive';
@@ -152,7 +152,7 @@ function windowTabs(state: AppState, windowId: number): Tab[] {
 }
 
 function siteTabs(state: AppState, domain: string): Tab[] {
-  return state.snapshot ? scopedTabs(state.snapshot, state.ui).filter((t) => (domainOf(t.url) || 'Other') === domain) : [];
+  return state.snapshot ? scopedTabs(state.snapshot, state.ui).filter((t) => (siteOf(t) || 'Other') === domain) : [];
 }
 
 function resultTabs(state: AppState): Tab[] {

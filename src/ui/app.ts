@@ -5,7 +5,7 @@
 import type { Action, Effect } from './actions';
 import type { BrowserPort } from './browser';
 import { drawBrandMark, MARK_START } from './chrome';
-import { deriveModel } from './derive';
+import { deriveModel, sameButCursor } from './derive';
 import { attachHoverSpin } from './icosahedron';
 import { resolveKey } from './keys';
 import type { ItemKey } from './model';
@@ -41,9 +41,7 @@ let mounts = 0;
  */
 function moveCursorOnly(prev: AppState, next: AppState, root: HTMLElement): boolean {
   if (prev.snapshot !== next.snapshot || next.ui.selection || prev.ui.cursor === next.ui.cursor) return false;
-  for (const key of Object.keys(next.ui) as (keyof AppState['ui'])[]) {
-    if (key !== 'cursor' && prev.ui[key] !== next.ui[key]) return false;
-  }
+  if (!sameButCursor(prev.ui, next.ui)) return false;
   const find = (key: string | undefined) => (key ? root.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`) : null);
   const from = find(prev.ui.cursor);
   const to = find(next.ui.cursor);

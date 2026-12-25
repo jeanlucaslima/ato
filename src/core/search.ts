@@ -1,4 +1,4 @@
-import { countCopies, domainOf, duplicateKey, type MatchMode } from './tabs';
+import { countCopies, duplicateKey, siteOf, type MatchMode } from './tabs';
 import type { Tab } from './types';
 
 export type Range = readonly [start: number, end: number];
@@ -128,7 +128,7 @@ export function searchTabs(tabs: readonly Tab[], query: ParsedQuery, match: Matc
     const title = query.field === 'url' ? '' : tab.title;
     const url = query.field === 'title' ? '' : tab.url;
     // Newlines keep fields apart: a phrase never runs from one into the next.
-    if (!find.all(`${title}\n${url}\n${query.field === 'all' ? domainOf(tab.url) : ''}`)) continue;
+    if (!find.all(`${title}\n${url}\n${query.field === 'all' ? siteOf(tab) : ''}`)) continue;
     const titleRanges = find.ranges(title);
     hits.push({ tab, titleRanges, urlRanges: find.ranges(url), score: titleRanges.length });
   }

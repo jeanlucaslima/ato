@@ -43,7 +43,7 @@ Checked as fast-check properties (`core/duplicates.test.ts`, `core/tab-menu.test
 
 ## Performance
 
-Budget: interactions within a frame at 2,000 tabs (`npm run perf` times the pure paths; measurements in [v3-status.md](v3-status.md#301-measurements)). What keeps it there: `deriveModel` is memoized per state; `morph` skips unchanged keyed elements; a cursor-only change (hover, ↑↓) patches two rows instead of rendering (`app.ts`); search draws the first 150 results; list rows use `content-visibility`.
+Budget: interactions within a frame at 2,000 tabs (`npm run perf` times the pure paths; measurements in [v3-status.md](v3-status.md#301-measurements)). What keeps it there: `deriveModel` is memoized per state, and states that differ only in the cursor share a model; `morph` skips unchanged keyed elements; a cursor-only change (hover, ↑↓) patches two rows instead of rendering (`app.ts`); search draws the first 150 results; list rows use `content-visibility`.
 
 ## Chrome
 

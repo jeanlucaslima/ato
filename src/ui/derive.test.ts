@@ -1,7 +1,43 @@
-import { describe, expect, it } from 'vitest';
-import { PLAYING_DUPLICATE, SNAPSHOT } from '../dev/fixtures';
-import { deriveModel, displayUrl } from './derive';
-import { initialUi } from './state';
+import fc from 'fast-check';
+import { describe, expect, it, vi } from 'vitest';
+import { searchTabs } from '../core/search';
+import { GROUPED, PLAYING_DUPLICATE, SNAPSHOT } from '../dev/fixtures';
+import { computeModel, deriveModel, displayUrl } from './derive';
+import type { ItemKey } from './model';
+import { initialUi, type AppState } from './state';
+import { navOrder, update } from './update';
+
+// Counts searches, so a test can tell how often a keystroke derives.
+vi.mock('../core/search', async (original) => {
+  const real = await original<typeof import('../core/search')>();
+  return { ...real, searchTabs: vi.fn(real.searchTabs) };
+});
+
+/** Popup states of every screen, over snapshots with duplicates, groups and playing tabs. */
+const anyState: fc.Arbitrary<AppState> = fc
+  .record({
+    snapshot: fc.constantFrom(SNAPSHOT, GROUPED, PLAYING_DUPLICATE),
+    view: fc.constantFrom('tabs' as const, 'sites' as const, 'windows' as const),
+    scope: fc.constantFrom('all' as const, 'current' as const),
+    query: fc.constantFrom('', '', 'c', 'url:git', 'dupe:', '"hacker news"', 'no such tab'),
+    reviewOpen: fc.boolean(),
+    searchFocused: fc.boolean(),
+    selecting: fc.boolean(),
+    closing: fc.boolean(),
+    expanded: fc.boolean(),
+  })
+  .map(({ snapshot, selecting, closing, expanded, ...ui }) => ({
+    snapshot,
+    ui: initialUi({
+      ...ui,
+      selection: selecting ? new Set([snapshot.tabs[0]!.id]) : undefined,
+      closing: new Set(closing ? [snapshot.tabs[1]!.id] : []),
+      expanded: new Set(expanded ? ['news.ycombinator.com'] : []),
+      openWindows: new Set(expanded ? [1, 2] : []),
+    }),
+  }));
+
+const withCursor = (state: AppState, cursor: ItemKey | undefined): AppState => ({ ...state, ui: { ...state.ui, cursor } });
 
 describe('deriveModel', () => {
   it('derives each state once: the same state gives the same model, a new state a new one', () => {
@@ -52,6 +88,53 @@ describe('deriveModel', () => {
   it('limits browsing to the focused window in current-window scope', () => {
     const model = deriveModel({ snapshot: SNAPSHOT, ui: initialUi({ scope: 'current' }) });
     expect(model.tabCount).toBe(SNAPSHOT.tabs.filter((t) => t.windowId === SNAPSHOT.focusedWindowId).length);
+  });
+});
+
+describe('sharing a model between cursor positions', () => {
+  it('gives what deriving from scratch gives, for any state and cursor', () => {
+    fc.assert(
+      fc.property(anyState, fc.array(fc.nat(), { minLength: 1, maxLength: 4 }), (state, picks) => {
+        const order = navOrder(deriveModel(state));
+        for (const pick of picks) {
+          const moved = withCursor(state, order.length ? order[pick % order.length] : undefined);
+          expect(deriveModel(moved)).toEqual(computeModel(moved));
+        }
+      }),
+    );
+  });
+
+  it('never carries over anything but the cursor: any other change derives anew', () => {
+    fc.assert(
+      // One field at a time: a wholly different state would never be mistaken for the last one.
+      fc.property(anyState, anyState, (a, b) => {
+        for (const key of Object.keys(b.ui) as (keyof AppState['ui'])[]) {
+          const next: AppState = { snapshot: a.snapshot, ui: { ...a.ui, [key]: b.ui[key] } };
+          deriveModel({ ...a });
+          expect(deriveModel(next)).toEqual(computeModel(next));
+        }
+      }),
+    );
+  });
+
+  it('derives nothing for hover and ↑↓', () => {
+    const state: AppState = { snapshot: SNAPSHOT, ui: initialUi() };
+    const { screen } = deriveModel(state);
+    const [down] = update(state, { type: 'moveCursor', delta: 1 });
+    const [hovered] = update(down, { type: 'setCursor', key: `tab:${SNAPSHOT.tabs[2]!.id}` });
+    expect(hovered.ui.cursor).not.toBe(down.ui.cursor);
+    expect(deriveModel(down).screen).toBe(screen);
+    expect(deriveModel(hovered).screen).toBe(screen);
+  });
+
+  it('derives once per key typed, the render included', () => {
+    const state: AppState = { snapshot: SNAPSHOT, ui: initialUi() };
+    deriveModel(state);
+    vi.mocked(searchTabs).mockClear();
+    const [typed] = update(state, { type: 'query', text: 'c' });
+    deriveModel(typed);
+    expect(typed.ui.cursor).toBeDefined();
+    expect(searchTabs).toHaveBeenCalledTimes(1);
   });
 });
 
