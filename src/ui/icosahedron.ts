@@ -280,11 +280,17 @@ export function pixelIcosahedron(n: number, spinDeg: number, radius = 72, lines:
   return out;
 }
 
+/** What each canvas shows: a sprite holds one frame for seconds, so most paints would repeat it. */
+const painted = new WeakMap<HTMLCanvasElement, string>();
+
 /**
  * Paint `pixelIcosahedron` into a canvas, in the colours the theme gives the stage
- * (--ico-px-1…3 for the faces, --ico-px-edge for the outline).
+ * (--ico-px-1…3 for the faces, --ico-px-edge for the outline). Asked for what the
+ * canvas already shows, it does nothing.
  */
 export function paintPixels(canvas: HTMLCanvasElement, n: number, spinDeg: number, colours: string[], lines?: PixelLines): void {
+  const picture = [n, spinDeg, lines, ...colours].join('|');
+  if (painted.get(canvas) === picture) return;
   if (canvas.width !== n) canvas.width = canvas.height = n;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -304,6 +310,7 @@ export function paintPixels(canvas: HTMLCanvasElement, n: number, spinDeg: numbe
     image.data.set([r!, g!, b!, 255], i * 4);
   }
   ctx.putImageData(image, 0, 0);
+  painted.set(canvas, picture);
 }
 
 // --- SVG ------------------------------------------------------------------------
@@ -335,7 +342,7 @@ function drawing(radius: number, chamfer: number): { svg: SVGSVGElement; canvas:
   canvas.className = 'ico-px';
   canvas.setAttribute('aria-hidden', 'true');
   const draw = (spinDeg: number) => {
-    // A theme that sets --ico-pixels gets the 8-bit drawing (the SVG stays, hidden by the theme).
+    // A theme that sets --ico-pixels gets the 8-bit drawing; the SVG it hides is left as it was.
     const style = canvas.isConnected ? getComputedStyle(canvas) : null;
     const grid = style ? parseInt(style.getPropertyValue('--ico-pixels'), 10) : NaN;
     if (grid > 0) {
@@ -343,6 +350,7 @@ function drawing(radius: number, chamfer: number): { svg: SVGSVGElement; canvas:
       // It turns in frames, like a sprite: the angle steps by --ico-px-step degrees (12 by default).
       const step = parseFloat(c('--ico-px-step')) || 12;
       paintPixels(canvas, grid, Math.round(spinDeg / step) * step, [c('--ico-px-1'), c('--ico-px-2'), c('--ico-px-3'), c('--ico-px-edge'), c('--ico-px-inner')], pixelLines(c('--ico-px-lines')));
+      return;
     }
     const f = frame(model, spinDeg, chamfer);
     f.edges.forEach((e, i) => {
@@ -408,6 +416,9 @@ export interface Spin {
 export const AUTO_SPEED = 3;
 /** How long a fling takes to wind down to the slow turn (s, time constant): a light, well-oiled globe. */
 const SETTLE_S = 5;
+/** The steady turn redraws after this much (degrees): under half a pixel at the logo's size, too little to see as a step. */
+const STEADY_STEP = 0.25;
+const FRAME_MS = 1000 / 60;
 const DEG_PER_PX = 0.6;
 const MAX_FLING = 360;
 
@@ -431,7 +442,16 @@ export function attachSpin(
 ): () => void {
   const draw = drawings.get(stage);
   if (!draw) return () => {};
-  return spin(stage, draw, { reducedMotion, rate, start: START });
+  let angle = START;
+  const stop = spin(stage, (deg) => draw((angle = deg)), { reducedMotion, rate, start: START });
+  // A theme change can swap the pixel drawing and the vector one, and with reduced
+  // motion no next frame is coming to catch up.
+  const themeWatch = new MutationObserver(() => draw(angle));
+  themeWatch.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['data-theme', 'data-variant'] });
+  return () => {
+    stop();
+    themeWatch.disconnect();
+  };
 }
 
 /** How fast the popup's logo turns while the pointer is over it (deg/s), and how quickly it gets there or stops (s). */
@@ -468,24 +488,51 @@ function spin(
   let turnState: Spin = { angle: opts.start, velocity: hover ? 0 : auto() };
   let drag: { x: number; t: number } | null = null;
   let frame = 0;
+  /** Between two steps of the steady turn: a timer, so the page is idle until the next one. */
+  let nap: ReturnType<typeof setTimeout> | undefined;
   let last = 0;
+  /** Longest a step may count for (s): a tab that was hidden doesn't leap ahead. */
+  let longest = 0.1;
+  let onScreen = true;
 
   const paint = () => draw(turnState.angle);
   const tick = (now: number) => {
-    const dt = Math.min((now - last) / 1000, 0.1);
+    frame = 0;
+    if (!onScreen && !drag) return;
+    const dt = Math.min((now - last) / 1000, longest);
     last = now;
     if (!drag) turnState = coast(turnState, dt * rate(), auto(), settle);
     // Winding down to a standstill: below half a degree a second it has stopped.
     if (!drag && auto() === 0 && Math.abs(turnState.velocity) < 0.5) turnState = { ...turnState, velocity: 0 };
     paint();
     const moving = Math.abs(turnState.velocity) > 0.01 || Math.abs(turnState.velocity - auto()) > 0.01;
-    frame = drag || moving ? requestAnimationFrame(tick) : 0;
+    if (!drag && !moving) return;
+    // A drag, a fling and the hover turn move every frame; the slow turn moves in small steps.
+    const steady = !drag && Math.abs(turnState.velocity - auto()) <= 0.01;
+    const wait = steady ? Math.min(250, (1000 * STEADY_STEP) / Math.abs(auto() * rate())) - FRAME_MS : 0;
+    longest = 0.1 + Math.max(0, wait) / 1000;
+    if (wait > FRAME_MS) nap = setTimeout(next, wait);
+    else next();
   };
-  const run = () => {
-    if (frame) return;
-    last = performance.now();
+  const next = () => {
+    nap = undefined;
     frame = requestAnimationFrame(tick);
   };
+  /** Move now, cutting short a wait for the next step. */
+  const run = () => {
+    if (frame) return;
+    clearTimeout(nap);
+    last = performance.now();
+    next();
+  };
+  /** Nothing turns where nobody can see it. */
+  const sight =
+    typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver((entries) => {
+          onScreen = entries[entries.length - 1]!.isIntersecting;
+          if (onScreen) run();
+        })
+      : null;
 
   const onDown = (e: PointerEvent) => {
     if (e.button !== 0) return;
@@ -533,9 +580,12 @@ function spin(
   }
   paint();
   run();
+  sight?.observe(stage);
 
   return () => {
     cancelAnimationFrame(frame);
+    clearTimeout(nap);
+    sight?.disconnect();
     stage.removeEventListener('pointerdown', onDown);
     stage.removeEventListener('pointermove', onMove);
     stage.removeEventListener('pointerup', onUp);
