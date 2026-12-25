@@ -4,57 +4,29 @@
  * tab right-click menu. Chrome stops the worker when idle; every wake runs this
  * file again, so listeners are registered at the top level, synchronously.
  */
-import { badgeFor } from '../core/badge';
-import { DEFAULT_SETTINGS } from '../core/settings';
 import type { Tab } from '../core/types';
+import { keepBadge } from '../ui/chrome-badge';
 import { closeTabs, readCloseRequest, undoClose } from '../ui/chrome-close';
 import { closeFromMenu, MENU } from '../ui/chrome-menu';
 import { RESTORE_MESSAGE } from '../ui/chrome-restore';
-import { fromChromeTab } from '../ui/chrome-tab';
 import { ChromeSettings } from '../ui/chrome-settings';
 
-/** Batch bursts of tab events (opening a window fires dozens) into one recount. */
-const DEBOUNCE_MS = 300;
-
 const settings = new ChromeSettings();
-let timer: ReturnType<typeof setTimeout> | undefined;
-
-/** Every normal-window tab, as ATO sees it, and the current settings. */
-async function readState(): Promise<[Tab[], Awaited<ReturnType<ChromeSettings['load']>>]> {
-  const [tabs, current] = await Promise.all([chrome.tabs.query({ windowType: 'normal' }), settings.load().catch(() => DEFAULT_SETTINGS)]);
-  const now = Date.now();
-  return [tabs.flatMap((t) => fromChromeTab(t, now) ?? []), current];
-}
-
-async function refreshBadge(): Promise<void> {
-  const [tabs, current] = await readState();
-  const badge = badgeFor(tabs, current);
-  await Promise.all([
-    chrome.action.setBadgeText({ text: badge.text }),
-    chrome.action.setBadgeBackgroundColor({ color: badge.color }),
-    chrome.action.setBadgeTextColor({ color: '#ffffff' }),
-  ]);
-}
-
-function scheduleRefresh(): void {
-  clearTimeout(timer);
-  timer = setTimeout(() => void refreshBadge(), DEBOUNCE_MS);
-}
+const { schedule: recount } = keepBadge(settings);
 
 /** Tab changes that can change the count: what's open, where, and what's protected. */
 const COUNTED: readonly (keyof chrome.tabs.TabChangeInfo)[] = ['url', 'pinned', 'audible', 'groupId'];
 
-chrome.tabs.onCreated.addListener(scheduleRefresh);
-chrome.tabs.onRemoved.addListener(scheduleRefresh);
-chrome.tabs.onReplaced.addListener(scheduleRefresh);
-chrome.tabs.onAttached.addListener(scheduleRefresh);
-chrome.tabs.onDetached.addListener(scheduleRefresh);
+chrome.tabs.onCreated.addListener(recount);
+chrome.tabs.onRemoved.addListener(recount);
+chrome.tabs.onReplaced.addListener(recount);
+chrome.tabs.onAttached.addListener(recount);
+chrome.tabs.onDetached.addListener(recount);
 // Which tab is current decides which copy is kept, and so what counts.
-chrome.tabs.onActivated.addListener(scheduleRefresh);
+chrome.tabs.onActivated.addListener(recount);
 chrome.tabs.onUpdated.addListener((_id, change) => {
-  if (COUNTED.some((key) => key in change)) scheduleRefresh();
+  if (COUNTED.some((key) => key in change)) recount();
 });
-settings.subscribe(scheduleRefresh);
 
 // --- Closing and undo --------------------------------------------------------------
 
@@ -97,11 +69,10 @@ function createMenus(): void {
 chrome.contextMenus.onClicked.addListener((info, tab) => void closeFromMenu(info.menuItemId, tab?.id, () => settings.load()));
 chrome.runtime.onInstalled.addListener(createMenus);
 
-// Install, update, browser start, enable, reload (Chrome 157+). A wake for any
-// other reason also lands here, so count right away too.
+// Install, update, browser start, enable, reload (Chrome 157+).
 const runtime = chrome.runtime as typeof chrome.runtime & { onExtensionLoaded?: chrome.events.Event<() => void> };
-runtime.onExtensionLoaded?.addListener(() => {
-  createMenus();
-  scheduleRefresh();
-});
-void refreshBadge();
+runtime.onExtensionLoaded?.addListener(createMenus);
+
+// Every wake counts once, whatever woke it: an event that also asks for a recount
+// joins this one.
+recount();
