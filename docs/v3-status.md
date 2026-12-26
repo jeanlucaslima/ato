@@ -1,6 +1,6 @@
 # ATO v3: status and decisions
 
-_Last updated 2026-11-21 (3.0.1)._ What was decided for v3, how we work, what's built, and what's open. Read it with [AGENTS.md](../AGENTS.md), [the architecture](architecture.md) and [the Chrome features plan](v3-chrome-features-plan.md).
+_Last updated 2026-12-25 (3.3.0)._ What was decided for v3, how we work, what's built, and what's open. Read it with [AGENTS.md](../AGENTS.md), [the architecture](architecture.md) and [the Chrome features plan](v3-chrome-features-plan.md).
 
 ## Decisions
 
