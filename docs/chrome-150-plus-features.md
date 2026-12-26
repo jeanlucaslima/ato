@@ -66,6 +66,10 @@ Items marked **(unverified)** come only from press or third-party sources, not f
 - `sessions.MAX_SESSION_RESULTS` is still 25, which caps undo.
 - There is still no API for saved tab groups.
 - There is no API for vertical tabs or tab-strip orientation.
+- **There is no API for a tab's memory** ([#47](https://github.com/jeanlucaslima/ato/issues/47)), checked on 2026-12-25:
+  - [`chrome.processes`](https://developer.chrome.com/docs/extensions/reference/api/processes) has the figures (`getProcessIdForTab`, `getProcessInfo` with memory), but its reference lists it as Dev channel only. In Chrome 159 stable, an extension asking for the `processes` permission isn't granted it and `chrome.processes` is undefined. Its figures are also per process, not per tab.
+  - `chrome.system.memory` works there, but gives only the machine's `capacity` and `availableCapacity`. A `Tab` has no memory field.
+  - So ATO doesn't show MB per tab. Look again if `processes` reaches stable.
 - `storage.sync` no longer has a per-minute sustained-writes quota (the constant is deprecated). The other quotas are unchanged.
 
 **Baseline from just before 150, worth using in v3:**
