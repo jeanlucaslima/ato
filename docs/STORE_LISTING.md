@@ -19,61 +19,80 @@ Close duplicate tabs safely, see every window at a glance, and find any tab fast
 ## Detailed description
 
 ```
-Too many tabs? ATO finds the duplicates and closes them safely, shows every window at a glance, and finds any tab as you type, all from a fast, keyboard-first popup. No tracking, nothing collected.
+Same page open in five tabs? ATO closes the extra copies and leaves the tabs you care about alone. It also maps every window and finds any tab as fast as you can type, all from one keyboard-first popup. No tracking. Nothing collected.
 
-Open it with Cmd+U (Mac) or Ctrl+U (Windows/Linux), or click the toolbar icon. The badge shows how many duplicates you have.
+Open it with Cmd+U (Mac) or Ctrl+U (Windows/Linux), or click the toolbar icon. The badge keeps count of your duplicates.
 
-━━━━━━━━━━━━━━━━━━━━
-DUPLICATES, SAFELY
-━━━━━━━━━━━━━━━━━━━━
+━━━ CLOSE DUPLICATES, NOT YOUR WORK ━━━
+• One bar shows how many extra copies are open. "Close N" clears them. "Review" shows each page with its copies, which one stays, and why.
+• Cleanup never closes the tab you're on in each window, a tab playing sound, or a tab in a split view. Pinned tabs and grouped tabs are protected too, unless you turn that off in settings.
+• No silent leftovers. When a close leaves tabs open, ATO tells you why: "Closed 5 tabs · kept the current tab, 1 playing, 2 pinned".
+• Disagree with a pick? Flip any copy between keep and close. Close one page's copies, or all of them at once.
+• You decide what "the same page" means: match the whole URL, or ignore the #hash, the ?query, or both.
+• Changed your mind? Undo brings everything back, however many tabs you closed.
+• Right-click any tab to close its duplicates, or the other tabs from its site.
 
-• One bar tells you how many extra copies are open. "Close N" closes them; "Review" shows each page with its copies, which one stays, and why.
-• Never closed by cleanup: the tab you're on in each window, tabs playing sound, and tabs in a split view. Pinned tabs and tabs in a group are protected too, unless you turn that off in settings.
-• When a close leaves tabs open, ATO says why: "Closed 5 tabs · kept the current tab, 1 playing, 2 pinned".
-• Flip any copy between keep and close, close one page's copies, or all of them at once.
-• Match the whole URL, or ignore the #hash, the ?query, or both.
-• Undo brings back everything you closed, however many tabs.
-• Right-click a tab: close its duplicates, or the other tabs from its site.
-
-━━━━━━━━━━━━━━━━━━━━
-SEE AND MOVE YOUR TABS
-━━━━━━━━━━━━━━━━━━━━
-
-• Tabs: every tab, by recency, title, site or number of copies.
-• Sites: each site with its tabs; close, unload or move a whole site to its own window.
+━━━ SEE EVERYTHING, MOVE ANYTHING ━━━
+• Tabs: every tab, sorted by recency, title, site, or number of copies.
+• Sites: each site with its tabs. Close, unload, or move a whole site to its own window.
 • Windows: a map of each window's tab strip, tab groups included. Merge a window into this one, focus it, or close it.
 • Now playing: the tabs making sound, with mute.
-• Unload tabs you're not using to free memory; they stay in the tab strip.
+• Unload tabs you're not using to free memory without closing them. They stay in the tab strip.
 
-━━━━━━━━━━━━━━━━━━━━
-KEYBOARD FIRST
-━━━━━━━━━━━━━━━━━━━━
+━━━ HANDS ON THE KEYBOARD ━━━
+• The popup opens with search already focused. Type to search titles and URLs across every window, then arrows and Enter to jump.
+• While you're typing, letter keys type. So Cmd+D (Ctrl+D) reviews duplicates, and Cmd+Delete (Ctrl+Backspace) closes the highlighted tab or all the results.
+• With search empty, press ↓ to step into the list, where single keys do the work: Delete closes, U unloads, S switches views, X selects several, Cmd+Z (Ctrl+Z) undoes.
+• Press ? to see every shortcut.
 
-The popup opens with search focused. Type to search titles and URLs across every window, then use the arrow keys and Enter to jump to a tab.
+━━━ MAKE IT YOURS ━━━
+Fourteen themes, in light, dark, and true black.
 
-While you're typing, letter keys type, so two shortcuts use Cmd (Ctrl on Windows and Linux): Cmd+D reviews duplicates, and Cmd+Delete (Ctrl+Backspace) closes the highlighted tab, or every result once you've typed a search.
+• Missing Link turns your tab list into a pixel adventure: a grassy overworld by day, a torch-lit stone dungeon by night, with 8-bit sprites drawn for ATO and a settings page that opens like a title screen. Follow your OS, or lock it to Day or Night. Reduced motion turns its animation off.
+• Thirteen more, from quiet to loud: Graphite, Daylight, Paper, Onyx, Cyber, Neon, Poster, Riso, Nebula, Ember, Lagoon, Sakura, Dune.
+• Or leave it on System (the default), which follows your OS: Daylight in light mode, Graphite in dark.
 
-With the search field empty, the down arrow steps into the list, where single keys work: Delete closes, U unloads, S switches views, X selects several tabs, and Cmd+Z undoes the last close. Press ? there for every shortcut.
+You choose which copy to keep, what counts as the same page, what's protected, which view opens first, and what the badge shows. Settings from earlier versions carry over.
 
-After a search, the down arrow steps into the results, where Delete closes the highlighted tab and typing a letter goes back to the search.
+━━━ PRIVATE BY DESIGN ━━━
+• No analytics, no tracking, no backend.
+• ATO reads your tabs inside your browser. It never collects, sends, or sells your data.
+• Favicons are shown from the addresses Chrome provides; your browser loads them the same way it does for the tab strip.
+• Settings sync through your own Chrome account, if you have sync on.
+• Your last close is kept for Undo in session storage, which Chrome clears when the browser closes.
+• Open source. Read every line: https://github.com/jeanlucaslima/ato
 
-━━━━━━━━━━━━━━━━━━━━
-MAKE IT YOURS
-━━━━━━━━━━━━━━━━━━━━
+Requires Chrome 157 or newer. Change the shortcut any time at chrome://extensions/shortcuts.
+```
 
-Fourteen themes, light, dark and true black: Missing Link (new: a pixel adventure, fields by day and dungeons by night), Graphite, Daylight, Paper, Onyx, Cyber, Neon, Poster, Riso, Nebula, Ember, Lagoon, Sakura and Dune. Or leave it on System, the default, which follows your OS: Daylight in light mode, Graphite in dark.
+## What's new in 3.3.1
 
-Choose which copy to keep, what counts as the same page, what's protected, the view the popup opens on, and what the badge shows. Settings from earlier versions of ATO carry over.
+The store has no per-version field. Use this for the GitHub release body, and paste it into the detailed description above "Open source:" for a release or two, so users updating from 3.2.0 see what changed — the new theme especially. The plainer canonical notes are in [`release-notes/3.3.1.md`](release-notes/3.3.1.md); this is the punchier store cut.
 
-━━━━━━━━━━━━━━━━━━━━
-PRIVATE BY DESIGN
-━━━━━━━━━━━━━━━━━━━━
+```
+WHAT'S NEW IN 3.3.1
+A fourteenth theme, and a faster, tidier ATO underneath it.
 
-ATO has no analytics, no tracking and no backend. It reads your tabs inside your browser and never collects, sends or sells your data. Favicons are shown from the addresses Chrome provides, so your browser may load them as it does for the tab strip. Settings sync through your own Chrome account, if sync is on. The last close is remembered for Undo in session storage, which Chrome clears when the browser closes.
+New theme: Missing Link
+• A pixel adventure for your tabs: a grassy overworld by day, a torch-lit stone dungeon by night.
+• 8-bit sprites drawn for ATO, and a settings page that opens like a title screen.
+• Day or night, your call: choose System, Day or Night to follow your OS or lock one look.
+• Prefer things still? Reduced motion turns its animation off.
 
-Open source: https://github.com/jeanlucaslima/ato
+Every theme, polished
+• The keyboard cursor on the duplicates bar now shows in every theme. It used to vanish in Cyber and Riso.
+• The shortcuts panel reads as two clean columns.
+• The settings icon is a real gear.
 
-Requires Chrome 157 or newer. Change the shortcut at chrome://extensions/shortcuts.
+Faster
+• The popup opens quicker.
+• Typing, the keyboard cursor, hover and scrolling stay smooth with thousands of tabs.
+
+Fixed
+• High-contrast mode (Windows forced colours) shows the keyboard cursor, row frames and controls again.
+• "Show all themes" now opens for a theme with day and night looks.
+• Closing a site no longer makes the list jump, and removing a row no longer nudges its neighbours.
+• Typing in search no longer replays the list's slide-in.
 ```
 
 ## New in ATO 3
