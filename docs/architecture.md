@@ -59,7 +59,7 @@ Rules 1, 2, 3 and 6 are about bulk and menu closes. A single close the user pick
 
 ## Performance
 
-Budget: interactions within a frame at 2,000 tabs (`npm run perf` times the pure paths; measurements in [v3-status.md](v3-status.md#301-measurements)). What keeps it there: `deriveModel` is memoized per state, and states that differ only in the cursor share a model; `morph` skips unchanged keyed elements; a cursor-only change (hover, ↑↓) patches two rows instead of rendering (`app.ts`); search draws the first 150 results; list rows use `content-visibility`.
+Budget: interactions within a frame at 2,000 tabs (`npm run perf` times the pure paths; measurements in [v3-status.md](v3-status.md#301-measurements)). What keeps it there: `deriveModel` is memoized per state, and states that differ only in the cursor share a model; `morph` skips unchanged keyed elements; a cursor-only change (hover, ↑↓) patches two rows instead of rendering (`app.ts`); a change to the frame alone (a toast, focus, the help panel) shares the last model's `screen`, and `renderPopup` puts a stand-in (`data-morph-same`) where the list is, so no row is built; search draws the first 150 results; list rows use `content-visibility`.
 
 The budget is a target, not a guarantee. In the last full set of Chrome timings (3.0.1, Chrome 158, before later speed-ups), ↓ met it at 2,000 tabs on a fast machine (7.6 ms median), typing didn't (28 ms), and nothing did with the CPU slowed 4×. The pure paths fit it at every size `npm run perf` covers. Newer measurements are in v3-status.md, each with its date.
 

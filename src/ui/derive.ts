@@ -223,22 +223,42 @@ export function displayUrl(url: string, ranges: readonly Range[]): { text: strin
  */
 const derived = new WeakMap<AppState, PopupModel>();
 
+/**
+ * The part of the model that is about the popup's frame, not its tabs: read straight
+ * from the UI state, whatever the snapshot.
+ */
+function frameOf(ui: UiState): Pick<PopupModel, 'cursor' | 'selection' | 'searchFocused' | 'helpOpen' | 'toast'> {
+  return {
+    searchFocused: ui.searchFocused,
+    helpOpen: ui.helpOpen,
+    cursor: ui.cursor,
+    selection: ui.selection,
+    toast: ui.toast && { id: ui.toast.id, message: ui.toast.message, undo: Boolean(ui.toast.undo?.length) },
+  };
+}
+/** The UI fields `frameOf` reads; nothing else in the model may depend on them. */
+const FRAME_FIELDS: ReadonlySet<keyof UiState> = new Set(['cursor', 'selection', 'searchFocused', 'helpOpen', 'toast'] as const);
+
 /** The last model computed for each snapshot, and the UI state it came from. */
 const latest = new WeakMap<Snapshot, { ui: UiState; model: PopupModel }>();
 
-/** Do two UI states differ in nothing but the cursor? */
-export function sameButCursor(a: UiState, b: UiState): boolean {
+/** Do two UI states differ in nothing but `fields`? */
+function sameBut(fields: ReadonlySet<keyof UiState>, a: UiState, b: UiState): boolean {
   for (const key of new Set([...Object.keys(a), ...Object.keys(b)]) as Set<keyof UiState>) {
-    if (key !== 'cursor' && a[key] !== b[key]) return false;
+    if (!fields.has(key) && a[key] !== b[key]) return false;
   }
   return true;
 }
 
+const CURSOR: ReadonlySet<keyof UiState> = new Set(['cursor'] as const);
+export const sameButCursor = (a: UiState, b: UiState): boolean => sameBut(CURSOR, a, b);
+
 /**
- * The model reads the cursor only into its own `cursor` field, so a state that
- * moved nothing but the cursor (hover, ↑↓, the first result of a search) shares
- * the rest of the last model. `derive.test.ts` holds this against `computeModel`:
- * a model field that starts depending on the cursor fails there.
+ * A state that differs from the last one only in its frame (the cursor moved, a toast
+ * came or went, search took focus) shares the rest of that model, `screen` included,
+ * so the popup can tell by identity that its list is unchanged. `derive.test.ts` holds
+ * this against `computeModel`: a part of the model that starts depending on a frame
+ * field fails there.
  */
 export function deriveModel(state: AppState): PopupModel {
   const known = derived.get(state);
@@ -246,7 +266,7 @@ export function deriveModel(state: AppState): PopupModel {
   const { snapshot, ui } = state;
   const last = snapshot ? latest.get(snapshot) : undefined;
   let model: PopupModel;
-  if (last && sameButCursor(last.ui, ui)) model = { ...last.model, cursor: ui.cursor };
+  if (last && sameBut(FRAME_FIELDS, last.ui, ui)) model = { ...last.model, ...frameOf(ui) };
   else {
     model = computeModel(state);
     if (snapshot) latest.set(snapshot, { ui, model });
@@ -270,11 +290,7 @@ export function computeModel({ snapshot, ui }: AppState): PopupModel {
     windowTotal: new Set(snapshot.tabs.map((t) => t.windowId)).size,
     duplicates: { extra: tabsToClose(planned).filter((t) => !ui.closing.has(t.id)).length, sets: planned.length },
     scope: ui.scope,
-    searchFocused: ui.searchFocused,
-    helpOpen: ui.helpOpen,
-    cursor: ui.cursor,
-    selection: ui.selection,
-    toast: ui.toast && { id: ui.toast.id, message: ui.toast.message, undo: Boolean(ui.toast.undo?.length) },
+    ...frameOf(ui),
     playing: snapshot.tabs
       .filter((t) => t.audible)
       .sort((a, b) => b.lastAccessed - a.lastAccessed)
