@@ -143,7 +143,7 @@ package; nothing is fetched or evaluated at runtime. Favicons loaded from
 
 ### Permission justifications
 
-`tabGroups` and `contextMenus` are new since 1.9.1, so the dashboard will ask for these two for the first time.
+`tabGroups` and `contextMenus` were added in the ATO 3 store release (live since 3.2.0). 3.3.1 adds no permission, so the dashboard asks for nothing new; the justifications below already stand on the listing.
 
 | Permission | Justification |
 | --- | --- |
@@ -181,14 +181,13 @@ Portuguese: `https://www.jeanlucas.me/pt/projetos/ato/privacidade`. Canonical so
 
 ## Assets checklist
 
-For 3.1.1, the first store release of ATO 3 (the store has 1.9.1).
+For 3.3.1. The store is on **3.2.0** (uploaded 2026-11-29, ~9 users): ATO 3 first reached the store as 3.2.0, not 1.9.1, so this is an incremental update. Updating from 3.2.0 adds no new permission, so Chrome does not disable ATO for those users; only anyone still on 1.9.1 gets the `tabGroups` warning below.
 
 - [x] Icon: 128×128 (`src/assets/icons/icon128.png`)
-- [ ] Manifest: `name`, `description` and `action.default_title` match this file; version 3.1.1 in `src/manifest.json` and `package.json`
-- [ ] Screenshots, 1280×800: `docs/screenshots/store/screenshot-1-1280x800.png` to `-5-`, in the order of [Screenshot captions](#screenshot-captions), each with its caption set into the image
+- [x] Manifest: `name`, `description` and `action.default_title` match this file; version 3.3.1 in `src/manifest.json` and `package.json`
+- [x] Screenshots, 1280×800: `docs/screenshots/store/screenshot-1-1280x800.png` to `-5-`, in the order of [Screenshot captions](#screenshot-captions), each with its caption set into the image (unchanged this release)
 - [ ] Small promo tile 440×280 (optional)
-- [ ] Package: `npm run zip` → `ato-v3.1.1.zip`
-- [ ] Detailed description pasted with the [New in ATO 3](#new-in-ato-3) block above "Open source:"
-- [ ] Justifications entered for `tabGroups` and `contextMenus`, and the `storage` one updated
-- [ ] Privacy policy at the URL above matches `PRIVACY.md`
-- [ ] Permission note: `tabGroups` adds the warning "View and manage your tab groups", so Chrome turns ATO off on update until each user approves it. The New in ATO 3 block says so; expect questions about it.
+- [x] Package: `npm run zip` → `ato-v3.3.1.zip`
+- [ ] Detailed description pasted above "Open source:". The live store still reads "Thirteen themes"; 3.3.1 updates it to the "Fourteen themes … Missing Link" copy above. The [New in ATO 3](#new-in-ato-3) block is already live from 3.2.0 — keep it while 1.9.1 users remain, or drop it (owner's call).
+- [ ] Privacy policy at the URL above matches `PRIVACY.md` (unchanged this release)
+- [ ] Permission note: only for anyone updating from 1.9.1 — `tabGroups` adds the warning "View and manage your tab groups", so Chrome turns ATO off until they approve it. Users already on 3.2.0 approved it when they updated to 3.x.
