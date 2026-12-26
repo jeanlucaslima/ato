@@ -125,18 +125,18 @@ This is groundwork for steps 4 and 5. It is not a feature by itself.
 
 ## Order
 
-| # | Step | Depends on | New permission | Status (2026-11-19) |
+| # | Step | Depends on | New permission | Status (updated 2026-12-26) |
 |---|---|---|---|---|
-| 1 | Never break a split view | — | — | Deferred |
-| 2 | Undo for any number of tabs | — (simplest version in the popup first) | — | Deferred |
-| 3 | Service worker and badge | — | — | Built (badge); `browser.*` switch not done |
-| 4 | Tab right-click menu | 3, 2 | `contextMenus` | Built, without ATO undo (needs 2) |
-| 5 | Two-level grouping by site | — | `publicSuffix` | Deferred |
+| 1 | Never break a split view | — | — | **Built** (`isSplit` / `'split'` protection in `core/duplicates.ts`) |
+| 2 | Undo for any number of tabs | — (simplest version in the popup first) | — | **Built** (`undoClose` → `{ count, fresh, failed }`) |
+| 3 | Service worker and badge | — | — | Built (badge); `browser.*` switch deferred ([#83](https://github.com/jeanlucaslima/ato/issues/83)) |
+| 4 | Tab right-click menu | 3, 2 | `contextMenus` | **Built** (with ATO undo) |
+| 5 | Two-level grouping by site | — | `publicSuffix` | Deferred — [#85](https://github.com/jeanlucaslima/ato/issues/85), plan in [group-by-site-plan.md](group-by-site-plan.md) |
 
 Current state, decisions and open items: [v3-status.md](v3-status.md).
 
 ## Not adopting (yet)
 
-- **Split-view actions** (`tabs.createSplit`, "open side by side"): this would be a new feature. Revisit after the first release.
+- **Split-view actions** (`tabs.createSplit`, "open side by side"): this would be a new feature. Revisit after the first release — now tracked as [#86](https://github.com/jeanlucaslima/ato/issues/86).
 - **Focusgroup** (Chrome 150): ATO's own keyboard table is already tested, and switching would cost more than it saves.
 - **To watch:** Chrome's "Notebooks/Organizer" tab-group panel (test builds only). It is the closest future competitor to grouping by site.
