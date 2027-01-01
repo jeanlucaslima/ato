@@ -1,7 +1,8 @@
 import fc from 'fast-check';
 import { describe, expect, it, vi } from 'vitest';
+import { DEFAULT_POLICY } from '../core/duplicates';
 import { searchTabs } from '../core/search';
-import { GROUPED, PLAYING_DUPLICATE, SNAPSHOT } from '../dev/fixtures';
+import { GROUPED, PLAYING_DUPLICATE, SNAPSHOT, UNLOADED_DUPLICATE } from '../dev/fixtures';
 import { computeModel, deriveModel, displayUrl } from './derive';
 import type { ItemKey } from './model';
 import { initialUi, type AppState } from './state';
@@ -62,6 +63,17 @@ describe('deriveModel', () => {
     expect(closes).toHaveLength(4);
     const active = SNAPSHOT.tabs.filter((t) => t.active).map((t) => t.id);
     expect(closes.some((c) => active.includes(c.tabId))).toBe(false);
+  });
+
+  it('review labels the unloaded copy and explains why a loaded one stays', () => {
+    const ui = initialUi({ reviewOpen: true, policy: { ...DEFAULT_POLICY, keep: 'loaded' } });
+    const review = deriveModel({ snapshot: UNLOADED_DUPLICATE, ui }).screen;
+    if (review.kind !== 'review') throw new Error('expected review');
+    const copies = review.sets.find((s) => s.copies.some((c) => c.row.unloaded))!.copies;
+    const unloaded = copies.find((c) => c.row.unloaded)!;
+    expect(unloaded.location).toContain('unloaded');
+    expect(unloaded.verdict.action).toBe('close');
+    expect(copies.find((c) => c.verdict.action === 'keep')?.verdict).toEqual({ action: 'keep', reason: 'loaded' });
   });
 
   it('review keeps the copy that is playing and shows each copy as a tab, under the shared address', () => {

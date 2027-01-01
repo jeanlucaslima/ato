@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { applyOverrides, keptReason, planDuplicates, protection, stillClosable, tabsToClose, type DuplicatePolicy } from './duplicates';
+import { applyOverrides, DEFAULT_POLICY, keptReason, planDuplicates, protection, stillClosable, tabsToClose, type DuplicatePolicy } from './duplicates';
 import { duplicateKey } from './tabs';
 import type { Tab } from './types';
 
@@ -15,6 +15,7 @@ const tabsArb = fc
       active: fc.boolean(),
       pinned: fc.boolean(),
       audible: fc.boolean(),
+      discarded: fc.boolean(),
       groupId: fc.constantFrom(-1, -1, 7),
       splitViewId: fc.constantFrom(-1, -1, -1, 3),
     }),
@@ -26,7 +27,6 @@ const tabsArb = fc
         id: i + 1,
         index: i,
         title: r.url,
-        discarded: false,
         lastAccessed: 0,
         ...r,
       }),
@@ -34,7 +34,7 @@ const tabsArb = fc
   );
 
 const policyArb = fc.record<DuplicatePolicy>({
-  keep: fc.constantFrom('oldest', 'newest'),
+  keep: fc.constantFrom('oldest', 'newest', 'loaded'),
   protectPinned: fc.boolean(),
   protectGroups: fc.boolean(),
   match: fc.constantFrom('exact' as const, 'ignoreHash' as const, 'ignoreQuery' as const, 'ignoreBoth' as const),
@@ -131,6 +131,36 @@ describe('planDuplicates', () => {
   it('honours keep = newest', () => {
     const [set] = planDuplicates([tab(1), tab(2), tab(3)], { keep: 'newest', protectPinned: false, protectGroups: false, match: 'exact' });
     expect(set?.copies.map((c) => c.decision.action)).toEqual(['close', 'close', 'keep']);
+  });
+
+  it('keeps the oldest loaded copy, or the oldest if all are unloaded, in both planning and the last check', () => {
+    const policy: DuplicatePolicy = { ...DEFAULT_POLICY, keep: 'loaded' };
+    fc.assert(
+      fc.property(fc.array(fc.boolean(), { minLength: 2, maxLength: 24 }), (discarded) => {
+        // The strip order need not match the id order.
+        const tabs = discarded.map((unloaded, i) => tab(i + 1, { discarded: unloaded })).reverse();
+        const firstLoaded = discarded.indexOf(false);
+        const expected = firstLoaded === -1 ? 1 : firstLoaded + 1;
+        const [set] = planDuplicates(tabs, policy);
+        const survivors = set!.copies.filter((c) => c.decision.action === 'keep');
+        // The planned survivor disappeared: every remaining copy is now in the close request.
+        const { kept } = stillClosable(tabs, tabs.map((t) => t.id), policy, true);
+        return survivors.length === 1 && survivors[0]!.tab.id === expected && kept.length === 1 && kept[0]!.id === expected;
+      }),
+    );
+  });
+
+  it('does not override age choices, protections or a manual choice to keep an unloaded tab', () => {
+    const copies = [tab(1, { discarded: true }), tab(2), tab(3, { discarded: true })];
+    const policy: DuplicatePolicy = { ...DEFAULT_POLICY, keep: 'loaded' };
+    expect(tabsToClose(planDuplicates(copies, DEFAULT_POLICY)).map((t) => t.id)).toEqual([2, 3]);
+    expect(tabsToClose(planDuplicates(copies, { ...policy, keep: 'newest' })).map((t) => t.id)).toEqual([1, 2]);
+    const plan = planDuplicates(copies, policy);
+    expect(plan[0]!.copies[1]!.decision).toEqual({ action: 'keep', reason: 'loaded' });
+    const manual = applyOverrides(plan, new Map([[1, 'keep'], [2, 'close']]), policy);
+    expect(tabsToClose(manual).map((t) => t.id)).toEqual([2, 3]);
+    const pinned = planDuplicates([tab(1, { discarded: true, pinned: true }), tab(2)], policy);
+    expect(pinned[0]!.copies[0]!.decision).toEqual({ action: 'keep', reason: 'pinned' });
   });
 
   it('ignores an override that would leave a set with nothing kept', () => {

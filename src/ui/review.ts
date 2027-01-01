@@ -35,8 +35,9 @@ export function reviewPolicy(screen: ReviewScreen): HTMLElement {
     ', then ',
     h('b', null, 'pinned'),
     ', then the ',
-    h('b', null, screen.keep),
+    h('b', null, screen.keep === 'loaded' ? 'oldest loaded' : screen.keep),
     ' copy. ',
+    screen.keep === 'loaded' ? 'If all are unloaded, the oldest stays. ' : '',
     screen.protectGroups ? 'Grouped tabs are left alone. ' : '',
     'Change in Settings.',
   );
@@ -50,6 +51,7 @@ const REASON_LABEL: Record<string, string> = {
   grouped: 'in a group',
   oldest: 'oldest',
   newest: 'newest',
+  loaded: 'loaded',
   chosen: 'your choice',
 };
 

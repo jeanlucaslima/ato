@@ -1,10 +1,16 @@
 // @vitest-environment happy-dom
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import { DEFAULT_SETTINGS } from '../core/settings';
 import { MemorySettings } from '../dev/memory-settings';
 import { mountSettings, renderSettings } from './settings-page';
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
+
+// Stop the spinning logo and unsubscribe before happy-dom tears down the page.
+async function mount(...args: Parameters<typeof mountSettings>) {
+  const page = await mountSettings(...args);
+  onTestFinished(() => page.destroy());
+}
 
 describe('settings page', () => {
   it('shows the stored choices as checked', () => {
@@ -14,11 +20,25 @@ describe('settings page', () => {
     expect(page.querySelector<HTMLInputElement>('input[name="protectGroups"]')!.checked).toBe(false);
   });
 
+  it('defaults to oldest and saves the loaded-copy preference when selected', async () => {
+    const store = new MemorySettings();
+    const container = document.createElement('div');
+    await mount(container, store, { version: '3' });
+    const selected = () => container.querySelector<HTMLInputElement>('input[name="keep"]:checked')!.value;
+    expect(selected()).toBe('oldest');
+    const loaded = container.querySelector<HTMLInputElement>('input[name="keep"][value="loaded"]')!;
+    loaded.checked = true;
+    loaded.dispatchEvent(new Event('change', { bubbles: true }));
+    await flush();
+    expect(selected()).toBe('loaded');
+    expect(await store.load()).toEqual({ ...DEFAULT_SETTINGS, keep: 'loaded' });
+  });
+
   it('saves each change as it happens', async () => {
     const store = new MemorySettings();
     const container = document.createElement('div');
     const seen: string[] = [];
-    await mountSettings(container, store, { version: '3', onChange: (s) => seen.push(s.theme) });
+    await mount(container, store, { version: '3', onChange: (s) => seen.push(s.theme) });
 
     const light = container.querySelector<HTMLInputElement>('input[name="theme"][value="nebula"]')!;
     light.checked = true;
@@ -37,7 +57,7 @@ describe('settings page', () => {
     expect(renderSettings({ settings: { ...DEFAULT_SETTINGS, theme: 'nebula' }, version: '3', saved: false }).querySelector('input[name="themeLook"]')).toBeNull();
     const store = new MemorySettings({ ...DEFAULT_SETTINGS, theme: 'missing-link' });
     const container = document.createElement('div');
-    await mountSettings(container, store, { version: '3' });
+    await mount(container, store, { version: '3' });
     expect(container.querySelector<HTMLInputElement>('input[name="themeLook"][value="auto"]')!.checked).toBe(true);
     // The looks sit in the chosen theme's own card, not in a box of their own.
     expect(container.querySelector('.theme-looks')!.closest('.theme-card')!.querySelector('input[name="theme"]:checked')).not.toBeNull();
@@ -50,7 +70,7 @@ describe('settings page', () => {
 
   it('shows what the chosen match rule does to an example pair of URLs', async () => {
     const container = document.createElement('div');
-    await mountSettings(container, new MemorySettings(), { version: '3' });
+    await mount(container, new MemorySettings(), { version: '3' });
     const example = () => container.querySelector('.match-example')!;
     expect(example().querySelector('.match-ignored')).toBeNull();
     expect(example().querySelector('.match-verdict')!.textContent).toContain('Different pages');
@@ -100,7 +120,7 @@ describe('settings page', () => {
 
   it('folds the theme grid to a row and a half until opened', async () => {
     const container = document.createElement('div');
-    await mountSettings(container, new MemorySettings({ ...DEFAULT_SETTINGS, theme: 'dune' }), { version: '3' });
+    await mount(container, new MemorySettings({ ...DEFAULT_SETTINGS, theme: 'dune' }), { version: '3' });
     const more = () => container.querySelector<HTMLButtonElement>('.theme-more')!;
     expect(more().getAttribute('aria-expanded')).toBe('false');
     expect(more().textContent).toContain('using Dune');
@@ -113,7 +133,7 @@ describe('settings page', () => {
   it('follows changes saved elsewhere', async () => {
     const store = new MemorySettings();
     const container = document.createElement('div');
-    await mountSettings(container, store, { version: '3' });
+    await mount(container, store, { version: '3' });
     await store.save({ ...DEFAULT_SETTINGS, view: 'sites' });
     expect(container.querySelector<HTMLInputElement>('input[name="view"][value="sites"]')!.checked).toBe(true);
   });

@@ -14,7 +14,7 @@ import type { Tab } from './types';
 
 export interface DuplicatePolicy {
   /** Which unprotected copy survives when nothing is protected. */
-  keep: 'oldest' | 'newest';
+  keep: 'oldest' | 'newest' | 'loaded';
   protectPinned: boolean;
   protectGroups: boolean;
   /** What counts as the same page (2.x's "match mode"). */
@@ -23,7 +23,7 @@ export interface DuplicatePolicy {
 
 export const DEFAULT_POLICY: DuplicatePolicy = { keep: 'oldest', protectPinned: true, protectGroups: true, match: 'exact' };
 
-export type KeepReason = 'current' | 'playing' | 'split' | 'pinned' | 'grouped' | 'oldest' | 'newest' | 'chosen';
+export type KeepReason = Protection | DuplicatePolicy['keep'] | 'chosen';
 
 export type Decision = { action: 'keep'; reason: KeepReason } | { action: 'close' };
 
@@ -74,6 +74,17 @@ export function isSplit(tab: Pick<Tab, 'splitViewId'>): boolean {
   return tab.splitViewId !== undefined && tab.splitViewId !== -1;
 }
 
+/** Used both when planning and when the planned survivor is gone at close time. */
+function survivor(copies: readonly Tab[], keep: DuplicatePolicy['keep']) {
+  // Tab ids never tie. Prefer a loaded copy only when asked, then use the oldest id.
+  const loaded = keep === 'loaded' ? copies.filter((t) => !t.discarded) : copies;
+  const candidates = loaded.length ? loaded : copies;
+  const ids = candidates.map((t) => t.id);
+  const id = keep === 'newest' ? Math.max(...ids) : Math.min(...ids);
+  const reason = keep === 'loaded' && candidates.length === copies.length ? 'oldest' : keep;
+  return { id, reason };
+}
+
 /**
  * Group duplicates and decide keep/close for every copy. Protected copies are
  * kept; if none is protected, one copy is kept by `policy.keep` (tab id order
@@ -93,17 +104,13 @@ export function planDuplicates(tabs: readonly Tab[], policy: DuplicatePolicy): D
   for (const [key, group] of byKey) {
     if (group.length < 2) continue;
     const reasons = group.map((tab) => protection(tab, policy));
-    let survivorId: number | null = null;
-    if (reasons.every((r) => r === null)) {
-      const ids = group.map((t) => t.id);
-      survivorId = policy.keep === 'oldest' ? Math.min(...ids) : Math.max(...ids);
-    }
+    const staying = reasons.every((r) => r === null) ? survivor(group, policy.keep) : null;
     sets.push({
       key,
       copies: group.map((tab, i) => {
         const reason = reasons[i];
         if (reason) return { tab, decision: { action: 'keep', reason } };
-        if (tab.id === survivorId) return { tab, decision: { action: 'keep', reason: policy.keep } };
+        if (tab.id === staying?.id) return { tab, decision: { action: 'keep', reason: staying.reason } };
         return { tab, decision: { action: 'close' } };
       }),
     });
@@ -166,9 +173,11 @@ export function stillClosable(fresh: readonly Tab[], ids: Iterable<number>, poli
     const spared = new Set<number>();
     for (const [key, copies] of orphans) {
       // No page to dedupe (null key): none of them is a duplicate, so none closes.
-      const ids = copies.map((t) => t.id);
-      const survivor = policy.keep === 'oldest' ? Math.min(...ids) : Math.max(...ids);
-      for (const id of key === null ? ids : [survivor]) spared.add(id);
+      if (key === null) {
+        for (const tab of copies) spared.add(tab.id);
+      } else {
+        spared.add(survivor(copies, policy.keep).id);
+      }
     }
     kept.push(...closable.filter((t) => spared.has(t.id)));
     closable = closable.filter((t) => !spared.has(t.id));

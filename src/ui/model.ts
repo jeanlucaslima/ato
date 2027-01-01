@@ -97,7 +97,7 @@ export interface WindowGroup {
   runs: WindowRun[];
 }
 
-import type { KeepReason } from '../core/duplicates';
+import type { DuplicatePolicy, KeepReason } from '../core/duplicates';
 
 export type { KeepReason };
 
@@ -171,7 +171,7 @@ export type Screen =
       /** `dupe:` only: extra copies among the results, what "Close" there closes (one of each stays). */
       extra?: number;
     }
-  | { kind: 'review'; keep: 'oldest' | 'newest'; protectGroups: boolean; sets: DuplicateSet[] };
+  | { kind: 'review'; keep: DuplicatePolicy['keep']; protectGroups: boolean; sets: DuplicateSet[] };
 
 export interface DuplicateSummary {
   /** Extra copies across all sets: what cleanup would close at most. */
