@@ -1,4 +1,5 @@
 /** Sample browser state + starting UI states for the screen gallery. */
+import { DEFAULT_POLICY } from '../core/duplicates';
 import type { Snapshot, Tab } from '../core/types';
 import { initialUi, type AppState, type UiState } from '../ui/state';
 import { makeSnapshot } from './perf';
@@ -85,6 +86,12 @@ const idOf = (title: string, n = 0) => TABS.filter((t) => t.title === title)[n]?
 const cleaned: Snapshot = {
   ...SNAPSHOT,
   tabs: TABS.filter((t) => ![idOf('Hacker News', 1), idOf('Hacker News', 2), idOf('chrome.tabs — Chrome for Developers', 1), idOf('Inbox (3)', 1)].includes(t.id)),
+};
+
+/** The oldest Hacker News tab is unloaded. The loaded policy keeps the next oldest. */
+export const UNLOADED_DUPLICATE: Snapshot = {
+  ...SNAPSHOT,
+  tabs: TABS.map((t) => (t.id === idOf('Hacker News') ? { ...t, discarded: true } : t)),
 };
 
 /** An older, silent copy of the video that's playing: review must keep the playing one. */
@@ -179,6 +186,10 @@ export const FIXTURES: Fixture[] = [
   { name: 'Tabs · thousands of duplicates (6,000 tabs)', state: at({ searchFocused: false, cursor: 'dupes' }, HUGE) },
   { name: 'Duplicate review · a copy is in a split view', state: at({ reviewOpen: true, searchFocused: false }, SPLIT_DUPLICATE) },
   { name: 'Duplicate review · a copy is playing', state: at({ reviewOpen: true, searchFocused: false }, PLAYING_DUPLICATE) },
+  {
+    name: 'Duplicate review · prefer a loaded copy',
+    state: at({ reviewOpen: true, searchFocused: false, policy: { ...DEFAULT_POLICY, keep: 'loaded' } }, UNLOADED_DUPLICATE),
+  },
   { name: 'Duplicate review · all cleared (no duplicates left)', state: at({ reviewOpen: true, searchFocused: false }, cleaned) },
   {
     name: 'Select mode',

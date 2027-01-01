@@ -101,7 +101,7 @@ Everything ATO stores:
 
 | Key | Values (default first) | Used by |
 | --- | --- | --- |
-| `keep` | `oldest`, `newest` | planner: which unprotected copy stays |
+| `keep` | `oldest`, `newest`, `loaded` | planner and close recheck: which unprotected copy stays. Loaded keeps the oldest loaded copy, or the oldest if all are unloaded. |
 | `match` | `exact`, `ignoreHash`, `ignoreQuery`, `ignoreBoth` | `duplicateKey`: what counts as the same page |
 | `protectPinned` | `true`, `false` | planner, bulk closes |
 | `protectGroups` | `true`, `false` | planner, bulk closes |

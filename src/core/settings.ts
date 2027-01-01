@@ -15,7 +15,7 @@ export type BadgeColor = (typeof BADGE_COLORS)[number];
 
 export interface Settings {
   /** Which copy survives cleanup when no copy is protected. */
-  keep: 'oldest' | 'newest';
+  keep: DuplicatePolicy['keep'];
   /** What counts as the same page. */
   match: MatchMode;
   protectPinned: boolean;
@@ -50,7 +50,7 @@ export type ToggleKey = { [K in keyof Settings]: Settings[K] extends boolean ? K
 
 /** Allowed values of every multiple-choice setting. */
 export const CHOICES: { readonly [K in ChoiceKey]: readonly Settings[K][] } = {
-  keep: ['oldest', 'newest'],
+  keep: ['oldest', 'newest', 'loaded'],
   match: ['exact', 'ignoreHash', 'ignoreQuery', 'ignoreBoth'],
   view: ['tabs', 'sites', 'windows'],
   scope: ['all', 'current'],

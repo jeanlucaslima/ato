@@ -162,7 +162,7 @@ function windowGroups(snapshot: Snapshot, ui: UiState): WindowGroup[] {
 
 function reviewSets(plan: PlanSet[], snapshot: Snapshot, ui: UiState, copies: Map<string, number>): DuplicateSet[] {
   const windowOf = windowNumbers(snapshot);
-  const where = (t: Tab) => `Window ${windowOf(t)} · tab ${t.index + 1}`;
+  const where = (t: Tab) => `Window ${windowOf(t)} · tab ${t.index + 1}${t.discarded ? ' · unloaded' : ''}`;
   return plan.map((set): DuplicateSet => {
     const first = set.copies[0]?.tab;
     const drawn = set.copies.map(({ tab, decision }): DuplicateCopy => ({
